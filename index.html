@@ -112,6 +112,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-o
 #home{background:radial-gradient(120% 70% at 20% 0%,#e8b993,transparent 60%),radial-gradient(90% 60% at 100% 100%,#7d5a8c,transparent 60%),linear-gradient(170deg,#c99470,#5d4a6a)}
 .hgrid{padding:64px 22px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px 22px}
 .wd{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);text-align:left}
+.w .bp{border-radius:0}.w-m .bp{width:46.7%;flex:none}
+.hgrid>div{min-width:0}.hgrid>div.span2{grid-column:1/-1}
+.hgrid button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .18s}
+.hgrid button.press{transform:scale(.96)}
+.lp{position:absolute;inset:0;z-index:60;background:rgba(20,16,14,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .18s}
+.lp.on{opacity:1}
+.lp .lpw{position:absolute;pointer-events:none;transform-origin:center;animation:lpup .22s ease-out forwards}
+@keyframes lpup{from{transform:scale(1)}to{transform:scale(1.04)}}
+.lp .lpm{position:absolute;width:230px;background:rgba(250,248,245,.94);border-radius:14px;box-shadow:0 12px 32px -8px rgba(0,0,0,.4);overflow:hidden;font:500 15px var(--sans);color:#1F1F1F}
+.lp .lpm .hd{padding:10px 16px 8px;font-size:12px;color:#8a8580;border-bottom:.5px solid rgba(0,0,0,.12)}
+.lp .lpm button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:.5px solid rgba(0,0,0,.1);text-align:left}
+.lp .lpm button:last-child{border-bottom:0}
+.lp .lpm button small{color:#8a8580;font-size:12px;margin-left:8px}
+.lp .lpm .ck{width:18px;text-align:right;font-weight:700}
 .wl{color:#fff;font-size:12px;text-align:center;margin-top:6px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 /* 小工具（照 WeLink：小＝名字膠囊、中＝左卡右名字時間、大＝卡片下方名字時間） */
 .w{position:relative;display:block;width:100%;border-radius:22px;overflow:hidden;background:var(--soft);color:var(--ink);text-align:left;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
@@ -135,6 +149,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-o
 .cmr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cmr b{font-weight:700;margin-right:3px}
 .cmh{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hscroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:130px}.hscroll::-webkit-scrollbar{display:none}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;padding:26px 26px 0}
 .ic{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .ic i{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.28);display:block}
@@ -457,7 +472,7 @@ input[type=range]{width:100%;accent-color:var(--wine)}
 
     <!-- 桌面 -->
     <section class="view on" id="home">
-      <div class="hgrid">
+      <div class="hscroll"><div class="hgrid">
         <div><button class="w w-s" id="wFriend" aria-label="朋友的限動（小工具）"></button><div class="wl">煦暖曆</div></div>
         <div><button class="wd" id="wCal" style="width:100%" aria-label="今天的日曆（小工具）"></button><div class="wl">煦暖曆</div></div>
         <div style="grid-column:1/-1"><button class="w w-m" id="wMed" aria-label="朋友的限動（中尺寸小工具）"></button><div class="wl">煦暖曆</div></div>
@@ -465,7 +480,7 @@ input[type=range]{width:100%;accent-color:var(--wine)}
       <div class="icons">
         <button class="ic" id="appIcon"><i class="app" role="img" aria-label="煦暖曆"><em id="badge">3</em></i>煦暖曆</button>
         <div class="ic"><i></i>相機</div><div class="ic"><i></i>照片</div><div class="ic"><i></i>行事曆</div>
-      </div>
+      </div></div>
       <div class="dock"><i></i><i></i><i></i><i></i></div>
     </section>
 
@@ -748,12 +763,12 @@ function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.r
 $('#scrim').onclick=closeSheet;$('#shX').onclick=closeSheet;
 
 // 任務清單
-const TASKS=[['w','從桌面點朋友的小工具','打開那則限動'],['st','在限動上蓋一個章','暖、讚、哈，會蓋在頁面上'],['rp','私下回她','只有發的人看得到'],['in','打開收件匣','收到的、寄出的都在這裡'],['cm','在今天的語錄留言','泡泡在頁面下方，點開是完整留言'],['q','用今天的語錄發限動','換成自己的照片、加一句話'],['mk','做一張去背貼紙','點咖啡杯，剪下來貼上去'],['hand','手寫一句','鉛筆、鋼筆、粉筆、螢光筆'],['send','送出，看朋友桌面的樣子','小、中、大三種尺寸'],['addw','把限動加到桌面','選要顯示哪位朋友'],['bk','換一本日曆看看','九本手機版日曆 1/1–1/5 真實內頁']];
+const TASKS=[['w','從桌面點朋友的小工具','打開那則限動'],['st','在限動上蓋一個章','暖、讚、哈，會蓋在頁面上'],['rp','私下回她','只有發的人看得到'],['in','打開收件匣','收到的、寄出的都在這裡'],['cm','在今天的語錄留言','泡泡在頁面下方，點開是完整留言'],['q','用今天的語錄發限動','換成自己的照片、加一句話'],['mk','做一張去背貼紙','點咖啡杯，剪下來貼上去'],['hand','手寫一句','鉛筆、鋼筆、粉筆、螢光筆'],['send','送出，看朋友桌面的樣子','小、中、大三種尺寸'],['addw','把限動加到桌面','選要顯示哪位朋友'],['bk','換一本日曆看看','九本手機版日曆 1/1–1/5 真實內頁'],['sz','長按桌面小工具換尺寸','小、中、大，日曆也可以換']];
 const done=new Set();
 function mark(k){done.add(k);renderTasks()}
 function renderTasks(){$('#tasks').innerHTML=TASKS.map((t,i)=>`<li class="${done.has(t[0])?'done':''}"><button data-t="${t[0]}"><b>${i+1}</b><span>${t[1]}<small>${t[2]}</small></span></button></li>`).join('')}
 $('#tasks').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-  if(k==='w')go('home');
+  if(k==='w'||k==='sz')go('home');
   else if(k==='st'||k==='rp')openViewer(stories,firstUnseen(),'story');
   else if(k==='in')go('inbox');
   else if(k==='cm')go('cal');
@@ -777,15 +792,39 @@ const wHTML=(z,s)=>`<div class="w w-${z}">${wIn[z](s)}</div>`;
 let wFilter='';
 function unseen(){return stories.filter(s=>!s.seen)}
 function wStory(f=wFilter){if(f)return stories.find(x=>x.who===f)||pastR.find(x=>x.who===f);return unseen()[0]||stories[0]}
+const SZ={wFriend:'s',wCal:'s',wMed:'m'};
+const SZN={s:'小',m:'中',l:'大'};
+function calW(z){const pg=calPage(book,BK[book][TODAY]),d=BK[book][TODAY];
+  if(z==='m')return pg+`<div class="wside"><b>${esc(BN[book])}</b><small>${+d['日期'].slice(5,7)}/${+d['日']} 今天</small><span class="wbrand"><i></i>煦暖曆</span></div>`;
+  if(z==='l')return pg+`<div class="wbar"><b>${esc(BN[book])}</b><small>今天</small></div>`;return pg}
 function renderHome(){
   const s=wStory();
-  $('#wFriend').innerHTML=wIn.s(s);$('#wMed').innerHTML=wIn.m(s);
-  $('#wCal').innerHTML=calPage(book,BK[book][TODAY]);
+  for(const id in SZ){const z=SZ[id],el=$('#'+id);el.className='w w-'+z;el.style.width='';el.parentElement.classList.toggle('span2',z!=='s');el.innerHTML=id==='wCal'?calW(z):wIn[z](s)}
+  requestAnimationFrame(fitAll);
   const n=unseen().length;$('#badge').textContent=n;$('#badge').style.display=n?'':'none';
 }
 function openWidget(){const s=wStory(),i=stories.indexOf(s);mark('w');if(i<0)openViewer([s],0,'story');else openViewer(stories,i,'story')}
 $('#wFriend').onclick=openWidget;$('#wMed').onclick=openWidget;
-$('#wCal').onclick=()=>go('cal');$('#appIcon').onclick=()=>go('story');
+$('#wCal').onclick=()=>go('cal');
+// 長按小工具：換尺寸（小／中／大）
+let lpT=null,lpFired=false,lpXY=null;
+function closeLP(){const o=$('.lp');if(!o)return;o.classList.remove('on');setTimeout(()=>o.remove(),180)}
+function openLP(el){closeLP();const sc=$('.scrn'),r0=sc.getBoundingClientRect(),r=el.getBoundingClientRect(),k=sc.offsetWidth/r0.width;
+  const L=(r.left-r0.left)*k,T=(r.top-r0.top)*k,W=r.width*k,H=r.height*k,id=el.id;
+  const o=document.createElement('div');o.className='lp';
+  const nm=id==='wCal'?'今天的日曆':'朋友的限動';
+  o.innerHTML=`<div class="lpw" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">${el.outerHTML.replace(/ id="[^"]*"/,'')}</div><div class="lpm"><div class="hd">${nm}・小工具尺寸</div>${['s','m','l'].map(z=>`<button data-z="${z}"><span>${SZN[z]}<small>${z==='s'?'2×2':z==='m'?'4×2':'4×4'}</small></span><span class="ck">${SZ[id]===z?'✓':''}</span></button>`).join('')}</div>`;
+  sc.append(o);const m=o.querySelector('.lpm'),mh=m.offsetHeight,sw=sc.offsetWidth,sh=sc.offsetHeight;
+  let mt=T+H*1.04+10;if(mt+mh>sh-20)mt=Math.max(20,T-mh-10);m.style.top=mt+'px';m.style.left=Math.min(Math.max(16,L),sw-246)+'px';
+  requestAnimationFrame(()=>o.classList.add('on'));
+  o.onclick=e=>{const b=e.target.closest('[data-z]');if(b){SZ[id]=b.dataset.z;renderHome();mark('sz');toast(`換成${SZN[b.dataset.z]}尺寸`)}closeLP()};}
+['wFriend','wCal','wMed'].forEach(id=>{const el=$('#'+id);
+  el.addEventListener('pointerdown',e=>{lpFired=false;lpXY=[e.clientX,e.clientY];el.classList.add('press');clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;el.classList.remove('press');if(navigator.vibrate)navigator.vibrate(10);openLP(el)},480)});
+  const cancel=()=>{clearTimeout(lpT);el.classList.remove('press')};
+  el.addEventListener('pointerup',cancel);el.addEventListener('pointerleave',cancel);el.addEventListener('pointercancel',cancel);
+  el.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)cancel()});
+  el.addEventListener('contextmenu',e=>{e.preventDefault();if(!lpFired){lpFired=true;openLP(el)}});
+  el.addEventListener('click',e=>{if(lpFired){e.stopImmediatePropagation();e.preventDefault();lpFired=false}},true);});$('#appIcon').onclick=()=>go('story');
 
 // 限動首頁（照 WeLink 首頁：最新＋朋友頭像列、大卡、發限動／回覆、加到桌面）
 let sel='new';
