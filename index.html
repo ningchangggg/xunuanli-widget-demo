@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>煦暖曆 桌面限動 demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、安靜，像翻開一本自己的日曆
+   IDEA: 一本撕頁日曆＋手帳：頁面、手寫、橡皮章、貼紙
+   PICTURE: 可以真的操作的手機，所有畫面都在機身裡
+   COLOUR and TYPE: v3 純白底、黑灰字、酒紅只當重點色；介面字一律思源黑體，霞鶩文楷只給手寫
+   LAYOUT: 手機在左，右邊是「試試看」任務清單；窄螢幕只剩手機
+   v3：限動改 IG 限動版型（9:16 全螢幕、上方進度條＋頭像、下方私訊列），拿掉日曆表頭
+   v4：和 WeLink 示意畫面相同的功能照 WeLink 的介面結構（限動首頁、收件匣、發限動、預覽、桌面小工具、加入小工具），只美化不改架構
+   v5：手機上方加「回桌面」鍵（在機身外，不蓋到 App 畫面）
+   v6：右欄併入 WeLink 試用報告 04 的精簡重點（介面對照、加的玩法、邀請名額、還沒做），舊連結同步用 */
+:root{color-scheme:light;--paper:#FFFFFF;--card:#FFFFFF;--ink:#1F1F1F;--text:#3D3D3D;--wine:#8B2E3E;--coral:#C96D45;--indigo:#3E5C8A;--hair:#E3E3E3;--mute:#8A8A8A;
+--sans:"Noto Sans TC",system-ui,sans-serif;--serif:"Noto Sans TC",system-ui,sans-serif;--num:"Bodoni Moda",serif;--hand:"LXGW WenKai TC","Noto Sans TC",serif;--serifC:"Noto Serif TC","Songti TC",serif;--soft:#F5F5F3;--line:#E6E6E6}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.stage{display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:32px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
+.guide{flex:0 1 380px;padding-top:24px}
+.guide h1{font:700 34px/1.1 var(--serif);margin:0 0 10px;text-wrap:balance}
+.guide p{color:var(--text);margin:0 0 18px}
+.tasks{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.tasks li{border-bottom:1px solid var(--hair)}
+.tasks button{display:flex;gap:12px;width:100%;text-align:left;padding:12px 2px;align-items:baseline;min-height:44px}
+.tasks b{font:500 15px var(--num);color:var(--wine);width:18px;flex:none}
+.tasks span{flex:1}.tasks small{display:block;color:var(--mute);font-size:13px}
+.tasks li.done span{color:var(--mute);text-decoration:line-through}
+.legend{margin-top:18px;font-size:13px;color:var(--mute)}
+.eyebrow{margin:0 0 8px!important;font:500 13px/1.4 var(--sans);color:var(--mute)!important;letter-spacing:.05em}
+.guide h2.gh{font:700 17px/1.3 var(--sans);margin:32px 0 8px;color:var(--ink)}
+.rl{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.rl li{display:flex;gap:14px;padding:10px 2px;border-bottom:1px solid var(--hair);font-size:14.5px;line-height:1.55;color:var(--text)}
+.rl b{flex:none;width:5.4em;font-weight:500;color:var(--ink)}
+.guide p.todo{font-size:14.5px;margin:0}
+/* phone */
+.dev{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px}
+.devbar{width:100%;display:flex;justify-content:center}
+.gohome{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px 0 16px;border-radius:999px;background:var(--ink);color:#fff;font:500 15px/1 var(--sans);letter-spacing:.04em;box-shadow:0 8px 18px -10px rgba(0,0,0,.45);transition:background .2s,color .2s,box-shadow .2s}
+.gohome svg{width:19px;height:19px;flex:none}
+.gohome[aria-disabled=true]{background:var(--soft);color:var(--mute);box-shadow:0 0 0 1px var(--line) inset;cursor:default}
+.phone{flex:none;width:390px;height:844px;border-radius:54px;background:#151515;padding:11px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35),0 0 0 1px #000 inset}
+.scrn{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;overflow:clip;background:var(--paper)}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:60}
+.sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:700 15px var(--sans);z-index:55;pointer-events:none}
+.sbar.light{color:#fff}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);z-index:70;opacity:.85}
+.homebar.light{background:#fff}
+.homehit{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200px;height:26px;z-index:71}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:56px 18px 112px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+/* 限動頁：IG 限動版型（9:16、照片滿版、字疊在正中間、左上頭像） */
+.pg{container-type:inline-size;position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;color:#fff;isolation:isolate;background:#3a3a3a;text-align:center}
+.pg.sq{aspect-ratio:1}
+.pg .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2}
+.pg.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 74%,rgba(0,0,0,.22))}
+.c-linen{background:linear-gradient(160deg,#6b6b6b,#2c2c2c)}.c-bay{background:linear-gradient(160deg,#7ea7da,#4b78b4)}.c-shoal{background:linear-gradient(160deg,#a6dad8,#6fb1b2)}
+.c-dusk{background:linear-gradient(160deg,#c8b8e6,#9581c4)}.c-wist{background:linear-gradient(160deg,#d8a9dc,#b075b8)}.c-ember{background:linear-gradient(160deg,#a84462,#6d1f38)}
+.pg .lay{position:absolute;inset:0}
+.pg.sq .lay{inset:auto 0;top:50%;height:177.78cqw;transform:translateY(-50%)}
+.pg .who{position:absolute;top:5cqw;left:5cqw;right:5cqw;z-index:6;display:flex;align-items:center;gap:2.4cqw;font:700 4.4cqw/1.2 var(--sans);text-align:left;text-shadow:0 0 1.2cqw rgba(0,0,0,.35)}
+.pg .who .av{width:9cqw;height:9cqw;flex:none;border-radius:50%;background:#fff;color:#262626;display:grid;place-items:center;font:700 4.2cqw/1 var(--sans);text-shadow:none}
+.pg .who .av.nw{box-shadow:0 0 0 .8cqw var(--wine)}
+.pg .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .who small{font-weight:400;opacity:.85;white-space:nowrap}
+.pg.sq .who{top:6cqw;left:6cqw;right:6cqw;gap:3cqw;font-size:7.4cqw}
+.pg.sq .who .av{width:13cqw;height:13cqw;font-size:6.4cqw}
+.pg.sq .who small{display:none}
+/* 字卡（照 WeLink：素色卡片字置中；照片上是白底字塊，可拖曳） */
+.c-paper{background:var(--soft);color:#1F1F1F}
+.pg .msg{position:absolute;left:8cqw;right:8cqw;top:50%;transform:translateY(-50%);max-height:84cqw;overflow:hidden;line-height:1.38;text-wrap:balance;white-space:pre-line}
+.pg .msg.f-serif{font-family:var(--serifC);font-weight:700}.pg .msg.f-sans{font-family:var(--sans);font-weight:700}
+.pg .msg.z-s{font-size:9cqw}.pg .msg.z-m{font-size:12cqw}.pg .msg.z-l{font-size:15cqw}
+.pg .msg.at{right:auto;transform:translate(-50%,-50%);width:max-content;max-width:58cqw;max-height:46cqw;line-height:1.48;touch-action:none;cursor:grab}
+.pg .msg.at.z-s{font-size:5.8cqw}.pg .msg.at.z-m{font-size:7.4cqw}.pg .msg.at.z-l{font-size:9cqw}
+.pg.photo .msg .pl{display:inline-block;background:rgba(255,255,255,.95);color:#1F1F1F;padding:1.4cqw 3.4cqw;border-radius:2.4cqw;box-shadow:0 .6cqw 2cqw rgba(0,0,0,.18)}
+.pg [data-ed]{outline:0;caret-color:#1F1F1F;cursor:text}
+.pg [data-ed]:empty::before{content:attr(data-ph);color:#A3A3A3;-webkit-text-fill-color:#A3A3A3}
+.pg.c-paper .note{color:#1F1F1F;text-shadow:none}
+.pg.c-paper .stk.sel{outline-color:rgba(0,0,0,.45)}
+/* 從日曆分享的語錄：像 IG 分享貼文的白卡 */
+.pg .qw{position:absolute;left:11cqw;right:11cqw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4cqw}
+.pg .qc{width:100%;background:#fff;color:#1f1f1f;border-radius:5cqw;padding:5.5cqw 6cqw 5cqw;text-align:left;box-shadow:0 2cqw 7cqw rgba(0,0,0,.3)}
+.pg .qh{display:flex;align-items:center;gap:2cqw;font:500 3.4cqw/1.2 var(--sans);color:#8a8a8a;margin-bottom:3.4cqw}
+.pg .qh i{width:5.2cqw;height:6.4cqw;flex:none;background:url(a/logo_mark.png) center/contain no-repeat}
+.pg .qt{font:700 5cqw/1.6 var(--sans);max-height:84cqw;overflow:hidden}
+.pg .qb{font:400 3.4cqw/1.3 var(--sans);color:#8a8a8a;margin-top:3.4cqw}
+.pg .note{font:400 7.6cqw/1.2 var(--hand);transform:rotate(-3deg);text-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.45)}
+.pg.sq .qw{left:13cqw;right:13cqw;gap:3cqw}
+.pg.sq .qt{font-size:6cqw;max-height:34cqw}
+.pg.sq .qh{font-size:4.2cqw}.pg.sq .qb{font-size:4.2cqw}
+.pg.sq .note{font-size:9cqw}
+.pg svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.pg .stk{position:absolute;z-index:4;transform:translate(-50%,-50%);touch-action:none}
+.pg .stk img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 .8cqw 1cqw rgba(0,0,0,.25))}
+.pg .stk.sel{outline:1.5px dashed #fff;outline-offset:3px}
+.pg .imp{position:absolute;z-index:5;width:24cqw;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;opacity:.95;filter:drop-shadow(0 0 .6cqw rgba(255,250,240,.55))}
+.pg .imp.press{animation:press .42s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes press{0%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.7);opacity:0}55%{transform:translate(-50%,-50%) rotate(var(--r)) scale(.9);opacity:.95}100%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}}
+.mini{width:100%;aspect-ratio:.82;background:#fff;border-radius:8%;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:rotate(var(--r,0deg))}
+.mini i{height:24%;display:block}.mini b{flex:1;display:grid;place-items:center;font:400 30px var(--num);color:var(--ink)}
+/* home */
+#home{background:radial-gradient(120% 70% at 20% 0%,#e8b993,transparent 60%),radial-gradient(90% 60% at 100% 100%,#7d5a8c,transparent 60%),linear-gradient(170deg,#c99470,#5d4a6a)}
+.hgrid{padding:64px 22px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px 22px}
+.wd{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);text-align:left}
+.wl{color:#fff;font-size:12px;text-align:center;margin-top:6px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+/* 小工具（照 WeLink：小＝名字膠囊、中＝左卡右名字時間、大＝卡片下方名字時間） */
+.w{position:relative;display:block;width:100%;border-radius:22px;overflow:hidden;background:var(--soft);color:var(--ink);text-align:left;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.w .pg{border-radius:0}
+.w-s{aspect-ratio:1}
+.w-s .wname{position:absolute;left:7%;bottom:7%;max-width:60%;background:rgba(255,255,255,.96);color:#1F1F1F;font:700 12px/1 var(--sans);padding:5px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-m{display:flex;aspect-ratio:2.14}
+.w-m .pg{width:46.7%;flex:none}
+.wside{flex:1;display:flex;flex-direction:column;gap:2px;padding:15px 14px 13px;min-width:0}
+.wside b{font:700 16px/1.25 var(--sans)}.wside small{color:var(--mute);font-size:12px}
+.wbrand{margin-top:auto;display:flex;align-items:center;gap:6px;font:500 13px var(--sans);color:#555}
+.wbrand i{width:13px;height:16px;background:url(a/logo_mark.png) center/contain no-repeat;flex:none}
+.wbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 16px 13px}
+.wbar b{font:700 15px var(--sans)}.wbar small{color:var(--mute);font-size:13px}
+.rings{display:flex;gap:6px}
+.ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--serif);background:var(--card);border:2px solid var(--hair);color:var(--ink);flex:none}
+.ring.new{border-color:var(--wine);box-shadow:0 0 0 2px var(--card) inset}
+.cms{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.cmr{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.3;color:var(--text);background:#fff;border-radius:12px 12px 12px 4px;padding:3px 9px 3px 3px;min-width:0}
+.cmr .ring{width:20px;height:20px;font-size:10px;border-width:1.5px}
+.cmr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cmr b{font-weight:700;margin-right:3px}
+.cmh{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;padding:26px 26px 0}
+.ic{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ic i{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.28);display:block}
+.ic .app{background:#fff url(a/logo.png) center/auto 80% no-repeat;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ic .app em{position:absolute;top:-6px;right:-6px;background:#e5484d;color:#fff;font:700 12px var(--sans);font-style:normal;border-radius:10px;padding:1px 6px}
+.dock{position:absolute;bottom:22px;left:14px;right:14px;height:88px;border-radius:30px;background:rgba(255,255,255,.22);display:flex;justify-content:space-around;align-items:center}
+.dock i{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.32)}
+/* app chrome */
+/* 標題列照 WeLink：圓形按鈕＋置中標題＋右側動作 */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:48px;margin:0 0 16px}
+.top>:first-child{justify-self:start}.top>:last-child{justify-self:end}
+.top h2{font:700 19px/1.2 var(--sans);margin:0;text-align:center;white-space:nowrap}
+.chip{border:1px solid #E3E3E3;border-radius:999px;padding:0 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;background:#fff;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.z{width:52px;padding:0}
+.crow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #D6D6D6}
+.btn.ios{background:#0A84FF;border-radius:999px}
+.nxt{min-height:42px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font:700 15px var(--sans);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+/* 底部分頁照 WeLink：浮起來的膠囊，日曆／限動／我的 */
+.tabs{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(0,0,0,.13),0 0 0 1px rgba(0,0,0,.04);z-index:40;backdrop-filter:blur(10px)}
+.tabs button{width:84px;height:52px;border-radius:999px;display:grid;place-items:center;color:var(--ink)}
+.tabs button.on{background:#EFEFEF}
+.tabs svg{width:28px;height:28px}
+.tabs .tico{width:22px;height:27px;background:currentColor;-webkit-mask:url(a/logo_mark.png) center/contain no-repeat;mask:url(a/logo_mark.png) center/contain no-repeat}
+/* 限動首頁照 WeLink 首頁：右上收件匣＋好友、最新＋朋友頭像列、大卡、寫訊息、加到桌面 */
+.tic{display:flex;gap:2px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.03)}
+.tic button{position:relative;width:42px;height:40px;display:grid;place-items:center;color:var(--ink)}
+.tic svg{width:25px;height:25px}
+.tic em{position:absolute;top:1px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E5484D;color:#fff;font:700 10px/16px var(--sans);font-style:normal;border:1.5px solid #fff;box-sizing:content-box;text-align:center}
+.frow{display:flex;justify-content:space-between;gap:4px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.fr{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+.fr i{position:relative;width:50px;height:50px;border-radius:50%;background:var(--soft);border:1px solid #E3E3E3;display:grid;place-items:center;font:500 21px var(--sans);font-style:normal;color:#262626;transition:box-shadow .2s}
+.fr.on i{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.fr i em{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#E5484D;border:2px solid #fff}
+.fr i.nw{background:#fff url(a/logo_mark.png) center/46% no-repeat}
+.fr i.inv{border:1.5px dashed #BDBDBD;background:#fff;color:var(--mute);font:300 26px/1 var(--sans)}
+.hcard{display:block;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 30px -20px rgba(0,0,0,.35)}
+.hcard .pg{border-radius:0}
+.hcap{text-align:center;color:var(--mute);font-size:15px;margin:12px 0 16px}
+.addw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:8px;font:700 16px var(--sans);color:var(--ink)}
+.addw svg{width:22px;height:22px}
+.foot{text-align:center;color:#ABABAB;font-size:13px;margin:2px 0 0}
+/* 收件匣照 WeLink：收到的／寄出的，兩欄方卡＋名字時間 */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.ib{display:block;text-align:left}
+.ib .cv{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.ib .cv .pg{border-radius:0}
+.ib b{display:flex;align-items:center;gap:6px;font-size:15px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib b i{width:8px;height:8px;border-radius:50%;background:#E5484D;flex:none}
+.ib small{display:block;color:var(--mute);font-size:14px}
+/* 看限動：全螢幕，像 IG */
+#viewer{background:#000;color:#fff}
+#viewer :focus-visible{outline-color:#fff}
+.vpg{position:absolute;top:50px;left:0;right:0;bottom:116px;display:flex;justify-content:center}
+.vpg .pg{height:100%;width:auto;max-width:100%;border-radius:12px}
+.vtop{position:absolute;top:58px;left:12px;right:12px;z-index:8}
+.vtop .prog{display:flex;gap:3px}
+.vtop .prog i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35)}
+.vtop .prog i.on{background:#fff}
+.vh{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.vh .av{width:32px;height:32px;border-radius:50%;background:#fff;color:#262626;display:grid;place-items:center;font:700 14px var(--sans);text-shadow:none;flex:none}
+.vh small{opacity:.8;font-size:12px}
+.vx{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;font-size:30px;line-height:1;color:#fff}
+#viewer .nav{position:absolute;top:120px;bottom:116px;z-index:6}
+#viewer .nav.l{left:0;width:30%}#viewer .nav.r{right:0;width:70%}
+.vadd{position:absolute;left:50%;bottom:134px;transform:translateX(-50%);z-index:7;background:#fff;color:#111;border-radius:999px;padding:0 18px;min-height:40px;display:inline-flex;align-items:center;font:700 14px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:116px;padding:12px 12px 0;display:flex;gap:6px;align-items:flex-start}
+.vin{flex:1;display:flex;align-items:center;height:46px;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:0 4px 0 16px}
+.vin:focus-within{border-color:#fff}
+.vin input{flex:1;background:none;border:0;outline:0;color:#fff;font:15px var(--sans);min-width:0}
+.vin input::placeholder{color:rgba(255,255,255,.75)}
+.vin button{display:none;color:#fff;font:700 14px var(--sans);padding:0 12px;min-height:40px}
+.vin.typing button{display:block}
+.vsts{display:flex}
+.vsts button{width:44px;height:46px;display:grid;place-items:center}
+.vsts .stp{width:40px;height:40px;object-fit:contain;display:block}
+.vsts button.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.3) rotate(-8deg)}}
+.vown{display:flex;flex-direction:column;gap:3px;font-size:14px;padding:2px 4px 0}
+.vown span{opacity:.9}.vown small{opacity:.65;font-size:12px}
+.cin .mst .stp{width:100%;height:100%;object-fit:contain;display:block}
+.cm .lk .stp{width:30px;height:30px;object-fit:contain;display:block;flex:none}
+.cm .lk{flex:none;width:44px}
+.stp.grey{filter:grayscale(1);opacity:.45}
+.acts{display:flex;gap:10px}.acts .btn{min-height:44px;font-size:15px}
+/* calendar tab */
+.cbub{display:flex;align-items:center;gap:8px;margin:12px 2px 0;text-align:left;width:100%;min-height:44px}
+.av{display:flex}.av .ring{width:26px;height:26px;font-size:11px;border-width:1.5px;margin-left:-7px;background:var(--card)}
+.av .ring:first-child{margin-left:0}
+.cbub .b{flex:1;background:var(--card);border:1px solid var(--hair);border-radius:16px 16px 16px 4px;padding:6px 12px;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+.cbub small{color:var(--mute);font-size:12px;flex:none}
+.cin{display:flex;align-items:center;gap:8px;margin:12px 0 16px}
+.cin input,.field{flex:1;font:16px var(--sans);border:1px solid var(--hair);border-radius:999px;padding:0 16px;min-height:44px;background:#fff;color:var(--ink);width:100%}
+.cin .mst{width:40px;height:40px;flex:none}
+.iw{position:relative;flex:1;display:flex}.iw input{padding-right:48px}
+.snd{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;opacity:.3;transition:opacity .2s}
+.snd.on{opacity:1}
+.cin .mst svg{width:100%;height:100%}
+/* sheets */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:80;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:86%;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--hair);margin:8px auto 4px;flex:none}
+.sheet .sh{padding:6px 18px 10px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.sheet .sh h3{margin:0;font:700 18px var(--serif)}
+.sheet .sb{overflow-y:auto;padding:0 18px 28px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:79;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.cm .ring{width:34px;height:34px;font-size:13px}
+.cm .t{flex:1}.cm .t b{font-size:14px}.cm .t p{margin:2px 0 4px;color:var(--text)}
+.cm .t small{color:var(--mute);font-size:12px}
+.cm .t small button{color:var(--mute);margin-left:10px;min-height:28px}
+.cm .lk{display:flex;flex-direction:column;align-items:center;font:12px var(--num);color:var(--mute);min-width:44px}
+.cm .lk svg{width:30px;height:30px}
+.cm .lk.on{color:var(--wine)}
+.cm .rep{margin:6px 0 0 0;padding-left:10px;border-left:2px solid var(--hair);font-size:14px;color:var(--text)}
+.x{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;font-size:22px;line-height:1;background:#fff;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.03)}
+.x svg{width:21px;height:21px}
+/* compose */
+#compose .scroll{padding-bottom:30px}
+.modes{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.modes .chip{flex:none}
+#modes{justify-content:center}#modes .chip{padding:0 13px;min-height:38px;font-size:14px}
+/* 發限動照 WeLink 寫訊息：方形卡片直接打字 */
+.cprev{position:relative;width:100%;margin:0 auto;border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.cprev .pg{border-radius:0}
+.cprev canvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;display:none;touch-action:none}
+.cprev.draw canvas{display:block}
+.opt{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.tcol{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.tcol button{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.06) inset}
+.tcol button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.tcol.sp{justify-content:flex-start;align-items:center;gap:12px}
+.tcol.sp span{font-size:14px;color:var(--mute);margin-right:2px}
+.cnt{text-align:center;color:var(--mute);font-size:14px;margin:0}
+.chip2{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid #E3E3E3;background:#fff;font-size:15px;color:var(--ink)}
+.chip2 svg{width:20px;height:20px}
+.chip2.on{background:#EDEDED;border-color:#EDEDED}
+.hint2{text-align:center;color:var(--mute);font-size:13px;margin:0}
+.ph .pp{background:var(--soft);color:var(--text);border:1px solid #E3E3E3}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid button,.pgrid label{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;border:2px solid transparent}
+.pgrid .on{border-color:var(--ink)}
+.pgrid label{display:grid;place-items:center;border:1px dashed #BDBDBD;font-size:13px;color:var(--text);cursor:pointer;text-align:center;padding:6px}
+.panel{margin-top:12px}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 6px;display:flex;justify-content:space-between}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.sw button.on{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.ph{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.ph button,.ph label{width:72px;height:72px;border-radius:14px;background-size:cover;background-position:center;flex:none;border:2px solid transparent;display:grid;place-items:center;font-size:12px;color:var(--wine);cursor:pointer}
+.ph label{border:1px dashed var(--wine);background:var(--card)}
+.ph .on{border-color:var(--ink)}
+.ql{display:flex;flex-direction:column;gap:8px}
+.qi{text-align:left;border:1px solid var(--hair);border-radius:14px;padding:10px 12px;background:var(--card)}
+.qi.on{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine) inset}
+.qi b{font:700 15px var(--serif);display:block}.qi small{color:var(--mute)}
+.qi.lock{opacity:.5}
+#meFav b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.brushes{display:flex;gap:6px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;margin-top:10px}
+.sbook{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sbook>button{position:relative;aspect-ratio:.82;display:grid;place-items:center}
+.sbook img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.sbook .lock{border:1.5px dashed var(--wine);border-radius:12px;font-size:12px;color:var(--wine);padding:4px;line-height:1.35;text-align:center}
+.sbook .make{border:1.5px solid var(--wine);border-radius:12px;color:var(--wine);font-size:12px;background:var(--card)}
+.stbar{display:none;gap:6px;justify-content:center;margin-top:8px}
+.stbar.on{display:flex}
+/* sticker maker */
+#maker{background:var(--paper);z-index:90}
+.mk{position:relative;border-radius:18px;overflow:hidden;background:#000;touch-action:none}
+.mk canvas{display:block;width:100%}
+.mk.lift canvas+canvas{animation:lift .7s ease-out}
+@keyframes lift{0%{filter:drop-shadow(0 0 0 #fff)}40%{filter:drop-shadow(0 0 10px #fff) brightness(1.2)}100%{filter:none}}
+.mk canvas+canvas{position:absolute;inset:0;height:100%}
+.mk .hint{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;border-radius:999px;padding:4px 12px;pointer-events:none}
+.mk .tap{position:absolute;width:30px;height:30px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);animation:tap .6s ease-out forwards;pointer-events:none}
+@keyframes tap{from{opacity:1;transform:translate(-50%,-50%) scale(.4)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.res{display:flex;gap:14px;align-items:center;margin-top:12px}
+.res .out{width:120px;height:120px;flex:none;border-radius:16px;background:repeating-conic-gradient(#ececec 0 25%,#fafafa 0 50%) 0 0/16px 16px;display:grid;place-items:center}
+.res .out img{max-width:108px;max-height:108px}
+.res p{margin:0;font-size:13px;color:var(--text)}
+input[type=range]{width:100%;accent-color:var(--wine)}
+/* 預覽照 WeLink：小中大切換、桌布上的小工具、送給誰 */
+.psub{text-align:center;color:var(--mute);font-size:15px;margin:-2px 0 14px}
+.wall{margin-top:16px;border-radius:30px;padding:24px 22px 22px;background:linear-gradient(150deg,#d3dbec 0%,#e7d9e7 52%,#f2e4d5 100%);display:flex;flex-direction:column;gap:20px}
+.wall .wv.s .w{width:47%}
+.wall .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.wall .apps i{aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,.55)}
+.lbl3{font:700 18px var(--sans);margin:24px 0 12px}
+.to{display:flex;flex-wrap:wrap;gap:10px}
+.toC{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 6px;border:1px solid #E3E3E3;border-radius:999px;font-size:16px;background:#fff;color:var(--ink)}
+.toC .a{width:34px;height:34px;border-radius:50%;background:var(--soft);border:1px solid #E3E3E3;display:grid;place-items:center;font-size:14px;color:#262626}
+.toC.all{padding:0 20px}
+.toC.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toC.on .a{background:#fff;border-color:#fff}
+/* 加入小工具（照 WeLink 小工具選單） */
+.sheet.ico .sh h3{display:flex;align-items:center;gap:10px}
+.sheet.ico .sh h3::before{content:"";width:34px;height:34px;border-radius:9px;background:#fff url(a/logo.png) center/auto 80% no-repeat;border:1px solid var(--hair)}
+.wg{text-align:center}
+.wg h3{font:800 28px/1.2 var(--sans);margin:10px 0 6px}
+.wg>p{color:var(--mute);margin:0 0 10px;font-size:15px}
+.wgv{display:flex;justify-content:center;align-items:center;min-height:262px;padding:8px 0}
+.wgv .w{box-shadow:0 20px 40px -18px rgba(0,0,0,.4)}
+.wgv.s .w{width:168px}.wgv.m .w{width:100%}.wgv.l .w{width:244px}
+.dots{display:flex;justify-content:center;gap:2px;margin:6px 0 16px}
+.dots button{width:26px;height:26px;display:grid;place-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#C7C7CC}
+.dots .on i{background:#1F1F1F}
+.wgsel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F2F2F7;border-radius:14px;padding:6px 6px 6px 16px;margin-bottom:14px;font-size:15px;text-align:left}
+.wgsel select{font:inherit;border:0;background:#fff;border-radius:10px;min-height:40px;padding:0 10px;color:var(--ink);max-width:70%}
+.frw{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.frw .a{width:44px;height:44px;border-radius:50%;background:var(--soft);border:1px solid #E3E3E3;display:grid;place-items:center;font-size:17px;flex:none}
+.frw div{flex:1}.frw b{display:block;font-size:15px}.frw small{color:var(--mute);font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--text)}
+.slot .ring{width:48px;height:48px;font-size:17px}
+.slot .ring.empty{border-style:dashed;color:var(--wine);font:400 22px var(--num)}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:14px;margin-bottom:14px}
+.card h4{margin:0 0 4px;font:700 16px var(--serif)}
+.card p{margin:0;font-size:14px;color:var(--text)}
+.bar{height:8px;border-radius:4px;background:var(--hair);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--wine)}
+.tree{font-size:13px;color:var(--text);line-height:1.9;margin-top:8px}
+.tree span{color:var(--mute)}
+.banner{cursor:pointer;position:absolute;top:10px;left:10px;right:10px;background:rgba(255,255,255,.97);border-radius:20px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:95;transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.banner.on{transform:none}
+.banner .ic2{width:38px;height:38px;border-radius:10px;background:#fff url(a/logo.png) center/auto 82% no-repeat;border:1px solid var(--hair);flex:none}
+.banner b{font-size:13px;display:block}.banner span{font-size:14px;color:var(--text)}
+.toast{position:absolute;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:var(--card);font-size:14px;padding:9px 16px;border-radius:999px;opacity:0;transition:.3s;z-index:96;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fav{color:var(--wine);font-size:13px;min-height:36px;white-space:nowrap}
+#cal .top h2{font-size:17px}
+/* 九本日曆的真實內頁（手機版日曆一律思源黑體） */
+.bp{container-type:inline-size;position:relative;aspect-ratio:1;border-radius:7%;overflow:hidden;font-family:var(--sans);isolation:isolate;color:#fff;background:#2b2523;text-align:left}
+.bp .im{position:absolute;inset:0;background-size:cover;background-position:center 30%;z-index:-2}
+.bp .shd{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 34%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.62))}
+.bp .hd{position:absolute;top:6cqw;left:8cqw;right:8cqw;display:flex;justify-content:space-between;align-items:flex-end;font:500 5.2cqw/1.1 var(--sans);padding-bottom:2.2cqw;border-bottom:.45cqw solid rgba(255,255,255,.85)}
+.bp .hd .mid{font-size:3.6cqw;text-align:center;line-height:1.3;font-weight:400}
+.bp .dt{position:absolute;top:17cqw;left:0;right:0;text-align:center;font:300 21cqw/1 var(--sans);letter-spacing:-.02em}
+.bp .col{position:absolute;top:42cqw;bottom:5.5cqw;left:8cqw;right:8cqw;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.6cqw;text-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.35)}
+.bp .tt{font:700 6.2cqw/1.3 var(--sans)}
+.bp .vs{font:400 3.6cqw/1.5 var(--sans);opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bp .qt{flex:1;font:400 4.6cqw/1.6 var(--sans);overflow:hidden;width:100%}
+.bp .au{font:500 3.6cqw/1.2 var(--sans);opacity:.95}
+.bp.gh{background:#fff;color:#2B211D}
+.bp.gh .gm{position:absolute;top:7cqw;left:8cqw;font:900 7.4cqw/1 var(--sans);letter-spacing:.02em}
+.bp.gh .gs{position:absolute;top:8.4cqw;right:8cqw;font:400 3.4cqw var(--sans);color:#8A7B6E}
+.bp.gh .gq{position:absolute;top:19cqw;left:8cqw;right:8cqw;height:34cqw;font:700 6.4cqw/1.5 var(--sans);overflow:hidden}
+.bp.gh img{position:absolute;right:4cqw;bottom:2cqw;width:52cqw}
+.bp.tr{background:#F4EDE2;color:#2B211D}
+.bp.tr .ph{position:absolute;top:4cqw;left:4cqw;right:4cqw;height:50cqw;border-radius:4cqw;background-size:cover;background-position:center}
+.bp.tr .ph b{position:absolute;left:4cqw;bottom:3cqw;color:#fff;font:700 4.4cqw var(--sans);text-shadow:0 .3cqw 1.4cqw rgba(0,0,0,.6)}
+.bp.tr .ph i{position:absolute;right:4cqw;top:3cqw;color:#fff;font:700 3cqw var(--sans);font-style:normal;letter-spacing:.12em;text-shadow:0 .3cqw 1cqw rgba(0,0,0,.5)}
+.bp.tr .perf{position:absolute;top:57cqw;left:7cqw;right:7cqw;border-top:.5cqw dashed #CBBBA6}
+.bp.tr .perf::before,.bp.tr .perf::after{content:"";position:absolute;top:-3.3cqw;width:6cqw;height:6cqw;border-radius:50%;background:var(--paper)}
+.bp.tr .perf::before{left:-10cqw}.bp.tr .perf::after{right:-10cqw}
+.bp.tr .ft{position:absolute;top:60cqw;left:8cqw;right:8cqw;bottom:5cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.bp.tr .ft .rw{display:flex;align-items:flex-end;justify-content:space-between}
+.bp.tr .ft small{display:block;font:700 2.6cqw var(--sans);letter-spacing:.14em;color:#8A7B6E}
+.bp.tr .ft strong{font:500 7.4cqw/1 var(--sans)}
+.bp.tr .ft svg{width:8cqw;height:8cqw;margin-bottom:1cqw;fill:#8B2E3E}
+.bp.tr .ft .sl{flex:1;font:700 4.4cqw/1.45 var(--sans);overflow:hidden}
+.bp.tr .ft .mt{font:400 2.8cqw var(--sans);color:#8A7B6E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp.fl{background:#CDAE84;color:#3a2a1c}
+.bp.fl .fd{position:absolute;top:7cqw;left:7cqw;font:400 3.8cqw/1.3 var(--sans)}
+.bp.fl .fd b{display:block;font:300 19cqw/1 var(--sans);margin:1cqw 0}
+.bp.fl .fc{position:absolute;top:6cqw;right:6cqw;width:52cqw;aspect-ratio:1;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 1cqw 3cqw rgba(60,40,20,.25)}
+.bp.fl .fc img{width:100%;height:100%;object-fit:cover}
+.bp.fl .fy{position:absolute;top:44cqw;left:7cqw;font:500 3.2cqw var(--sans);background:rgba(255,255,255,.55);border-radius:99px;padding:.6cqw 2.4cqw}
+.bp.fl .fb{position:absolute;top:61cqw;left:7cqw;right:7cqw;bottom:5cqw;display:flex;flex-direction:column;gap:1cqw}
+.bp.fl .fn{font:700 6.2cqw/1.1 var(--sans)}.bp.fl .fn i{font:italic 400 3.2cqw var(--sans);margin-left:2cqw;opacity:.8}
+.bp.fl .fq{flex:1;font:400 3.9cqw/1.55 var(--sans);overflow:hidden}
+.bp.zd{background:#141110}
+.bp.zd .zt3{position:absolute;top:4cqw;left:5cqw;right:5cqw;display:flex;justify-content:space-between;align-items:flex-start;font:400 2.9cqw/1.35 var(--sans);opacity:.85}
+.bp.zd .zt3 span:nth-child(2){text-align:center}
+.bp.zd .zd1{position:absolute;top:11.5cqw;left:0;right:0;text-align:center;font:300 15.5cqw/1 var(--sans);letter-spacing:.02em}
+.bp.zd .zq{position:absolute;top:29cqw;left:8cqw;right:8cqw;height:12.5cqw;text-align:center;font:500 4.6cqw/1.38 var(--sans);overflow:hidden}
+.bp.zd .zhr{position:absolute;top:44cqw;left:8cqw;right:8cqw;border-top:.25cqw solid rgba(255,255,255,.35)}
+.bp.zd .zs{position:absolute;top:47cqw;left:13cqw;right:10cqw;display:grid;grid-template-columns:1fr 1fr;row-gap:1.6cqw;font:400 3.2cqw/1.3 var(--sans)}
+.bp.zd .zs i{font-style:normal;color:#E9C46A;letter-spacing:.05em;margin-left:2cqw}
+.bp.zd .zk{position:absolute;top:59.5cqw;left:6cqw;right:6cqw;text-align:center;font:400 2.9cqw var(--sans);opacity:.85}
+.bp.zd .moon{position:absolute;left:16cqw;top:72cqw;width:68cqw;opacity:.75;filter:drop-shadow(0 0 3cqw rgba(255,255,255,.25))}
+.bp.zd .zm{position:absolute;left:14cqw;right:14cqw;top:77cqw;text-align:center;font:500 3.4cqw/1.45 var(--sans);text-shadow:0 0 1.5cqw rgba(0,0,0,.8)}
+.bp.zd .zm small{display:block;margin-top:1.4cqw;font:400 2.5cqw var(--sans);letter-spacing:.2em;opacity:.85}
+.fit.cut{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.days{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.days .chip{flex:none;min-height:34px}
+.bkpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.back dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:8px 10px;font-size:14px}.back dt{color:var(--mute)}.back dd{margin:0;color:var(--text)}
+@media (max-width:900px){.stage{flex-direction:column;align-items:center;gap:24px}.guide{order:2;flex:none;width:min(390px,100%);padding-top:0}}
+@media (max-width:430px){.stage{padding:0}.dev{width:100%;gap:0}.devbar{height:56px;align-items:center;border-bottom:1px solid var(--hair)}.gohome{height:38px}.phone{width:100vw;height:calc(100dvh - 56px);min-height:644px;border-radius:0;padding:0;box-shadow:none}.scrn{border-radius:0}.guide{padding:0 16px 32px}.island,.sbar{display:none}.scroll{padding-top:16px}.hgrid{padding-top:20px}.banner{top:6px}.vpg{top:8px}.vtop{top:16px}#viewer .nav{top:76px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="8" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="m"/>
+<feComposite in="d" in2="m" operator="in"/>
+</filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency=".9" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</defs>
+</svg>
+
+<div class="stage">
+  <div class="dev">
+  <div class="devbar"><button class="gohome" id="goHome" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.8 9.4V19a1 1 0 0 0 1 1h3.7v-5.2h3V20h3.7a1 1 0 0 0 1-1V9.4"/></svg>回桌面</button></div>
+  <div class="phone"><div class="scrn" id="scrn">
+    <div class="island"></div>
+    <div class="sbar" id="sbar"><span>16:42</span><span>●●● 5G</span></div>
+
+    <!-- 桌面 -->
+    <section class="view on" id="home">
+      <div class="hgrid">
+        <div><button class="w w-s" id="wFriend" aria-label="朋友的限動（小工具）"></button><div class="wl">煦暖曆</div></div>
+        <div><button class="wd" id="wCal" style="width:100%" aria-label="今天的日曆（小工具）"></button><div class="wl">煦暖曆</div></div>
+        <div style="grid-column:1/-1"><button class="w w-m" id="wMed" aria-label="朋友的限動（中尺寸小工具）"></button><div class="wl">煦暖曆</div></div>
+      </div>
+      <div class="icons">
+        <button class="ic" id="appIcon"><i class="app" role="img" aria-label="煦暖曆"><em id="badge">3</em></i>煦暖曆</button>
+        <div class="ic"><i></i>相機</div><div class="ic"><i></i>照片</div><div class="ic"><i></i>行事曆</div>
+      </div>
+      <div class="dock"><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <!-- 限動首頁（照 WeLink 首頁結構） -->
+    <section class="view" id="story"><div class="scroll">
+      <div class="top"><span></span><h2>限動</h2><div class="tic"><button id="inboxBtn" aria-label="收件匣"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 6.6A2.2 2.2 0 0 1 8 5h8a2.2 2.2 0 0 1 2 1.6l2.5 6.9"/><path d="M3.5 13.5V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3.5h-5l-1.5 2h-4l-1.5-2z"/></svg><em id="inBadge" hidden></em></button><button id="friendsBtn" aria-label="好友"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c1.6.7 2.6 2.2 3 4.7"/></svg></button></div></div>
+      <div class="frow" id="frow"></div>
+      <button class="hcard" id="hcard" aria-label="全螢幕看這則限動"></button>
+      <p class="hcap" id="hcap"></p>
+      <button class="btn" id="hbtn"></button>
+      <button class="addw" id="addW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>把限動加到桌面</button>
+      <p class="foot">桌面限動可以使用到 2028/1/1</p>
+    </div></section>
+
+    <!-- 看限動（全螢幕） -->
+    <section class="view" id="viewer">
+      <div class="vpg" id="vpg"></div>
+      <div class="vtop"><div class="prog" id="vprog"></div><div class="vh"><span class="av" id="vAv"></span><b id="vName"></b><small id="vTime"></small><button class="vx" id="vClose" aria-label="關閉">×</button></div></div>
+      <button class="nav l" id="prevS" aria-label="上一則"></button><button class="nav r" id="nextS" aria-label="下一則"></button>
+      <button class="vadd" id="vadd" hidden>＋ 我也用這句</button>
+      <div class="vbar" id="vbar"></div>
+    </section>
+
+    <!-- 日曆 -->
+    <section class="view" id="cal"><div class="scroll">
+      <div class="top"><span></span><h2 id="calT">今天的語錄</h2><button class="fav" id="favBtn">♡ 收藏這句</button></div>
+      <div class="days" id="days"></div>
+      <div id="todayPg"></div>
+      <div id="calLive">
+      <button class="cbub" id="cbub"><span class="av" id="cav"></span><span class="b" id="cb"></span><small id="cnum"></small></button>
+      <div class="cin"><span class="iw"><input id="cinp" placeholder="對今天的語錄說點什麼…" maxlength="40"><button class="snd" id="csend" aria-label="送出留言"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></span><button class="mst" data-cst="暖" aria-label="蓋暖"></button><button class="mst" data-cst="哈" aria-label="蓋哈"></button></div>
+      </div><div class="acts"><button class="btn ghost" id="backBtn">翻到背面</button><button class="btn" id="useToday">用這句發限動</button></div>
+      <p class="legend" style="text-align:center" id="calNote">留言整個好友圈都看得到，明天收進回憶；限動不會被留言蓋住</p>
+    </div></section>
+
+    <!-- 發限動（照 WeLink 寫訊息結構） -->
+    <section class="view" id="compose"><div class="scroll">
+      <div class="top"><button class="x" data-go="story" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>發限動</h2><button class="nxt" id="toPreview">下一步</button></div>
+      <div class="modes" id="modes"></div>
+      <div class="cprev" id="cprev"><div id="cpg"></div><canvas id="drawc"></canvas></div>
+      <div class="stbar" id="stbar"><button class="chip" data-st="s">縮小</button><button class="chip" data-st="b">放大</button><button class="chip" data-st="r">轉一下</button><button class="chip" data-st="d">移除</button></div>
+      <div class="panel" id="panel"></div>
+    </div></section>
+
+    <!-- 預覽（照 WeLink 預覽結構） -->
+    <section class="view" id="preview"><div class="scroll">
+      <div class="top"><button class="x" id="prvBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>預覽</h2><span></span></div>
+      <p class="psub">朋友手機桌面上的小工具會長這樣</p>
+      <div class="crow" id="pvSize"><button class="chip z" data-pz="s">小</button><button class="chip z" data-pz="m">中</button><button class="chip z on" data-pz="l">大</button></div>
+      <div class="wall" id="wall"></div>
+      <h3 class="lbl3">送給</h3>
+      <div class="to" id="toList"></div>
+      <button class="btn" id="send" style="margin-top:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></svg>送出</button>
+    </div></section>
+
+    <!-- 收件匣（照 WeLink 收件匣結構；舊版的「回憶」併到這裡） -->
+    <section class="view" id="inbox"><div class="scroll">
+      <div class="top"><button class="x" data-go="story" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>收件匣</h2><span></span></div>
+      <div class="crow" id="inTabs" style="margin-bottom:20px"><button class="chip on" data-in="r">收到的</button><button class="chip" data-in="s">寄出的</button></div>
+      <div class="igrid" id="igrid"></div>
+    </div></section>
+
+    <!-- 我的 -->
+    <section class="view" id="me"><div class="scroll">
+      <div class="top"><span></span><h2>我的</h2><span></span></div>
+      <div class="card"><div style="display:flex;gap:12px;align-items:center"><div id="meBk" style="width:84px;flex:none"></div><div><h4 id="meBkN">煦暖曆 2027</h4><p>好友名額用到 2028/1/1</p></div></div>
+        <div class="lbl" style="margin-top:14px">換一本看看（示範：九本手機版日曆 1/1–1/5 真實內頁）</div><div class="bkpick" id="bkpick"></div></div>
+      <div class="card"><h4>收藏的語錄</h4><p>在日曆按「收藏這句」會收在這裡，點一句就能拿來發限動</p><div class="ql" id="meFav" style="margin-top:10px"></div></div>
+      <div class="card"><h4>邀請朋友　3 / 5</h4><p>你可以邀 5 位；每位朋友能再邀 2 位，朋友的朋友不能再邀。一本最多 16 人。</p>
+        <div class="slots" id="slots"></div>
+        <button class="btn" id="copyInv" style="min-height:44px">複製邀請連結</button>
+        <div class="tree">你 → 小芬、阿哲、媽媽<br><span>小芬 → 小安（小芬還能邀 1 位）</span></div></div>
+      <div class="card"><h4>貼紙解鎖</h4><p>連續發限動 5 / 7 天，解鎖聖誕貼紙</p><div class="bar"><i style="width:71%"></i></div><p>邀滿 5 位，解鎖燙金邊框</p><div class="bar"><i style="width:60%"></i></div></div>
+      <div class="card"><h4>移除好友</h4><p>移除後名額 7 天後才能再用，避免一直換人</p></div>
+    </div></section>
+
+    <!-- 做貼圖 -->
+    <section class="view" id="maker"><div class="scroll" style="padding-bottom:30px">
+      <div class="top"><button class="x" id="mkClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>做一張貼紙</h2><span style="width:40px"></span></div>
+      <div class="ph" id="mkPhotos"></div>
+      <div class="lbl"><span>點一下想剪下來的東西</span><span id="mkState"></span></div>
+      <div class="mk" id="mk"><canvas id="mkImg"></canvas><canvas id="mkOv"></canvas><div class="hint" id="mkHint">點杯子試試看</div></div>
+      <div class="tools"><button class="chip on" data-mt="add">點選主體</button><button class="chip" data-mt="more">補選</button><button class="chip" data-mt="erase">擦掉</button><button class="chip" id="mkReset">重來</button></div>
+      <div class="lbl"><span>選取範圍</span><span id="tolV">中</span></div>
+      <input type="range" id="tol" min="18" max="80" value="40" aria-label="選取範圍">
+      <div class="res"><div class="out" id="mkOut"><span style="font-size:12px;color:var(--mute)">還沒選</span></div><p>點哪個東西就剪哪個，自動加白邊，像手帳貼紙。範例照片用的是 Apple 裝置上的主體辨識；自己上傳的照片在這個模擬版用顏色範圍代替，可以拉「選取範圍」再補選、擦掉。</p></div>
+      <div style="height:14px"></div>
+      <button class="btn" id="mkSave">收進貼紙本，貼到限動</button>
+    </div></section>
+
+    <div class="tabs" id="tabs">
+      <button data-go="cal" aria-label="日曆"><i class="tico"></i></button>
+      <button data-go="story" aria-label="限動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17c1.8-3.6 3.6-8 5-8 1.6 0-1.3 7.6.6 7.6 1.8 0 3.6-8.6 5.6-8.6 1.7 0-.9 8.6 1.2 8.6 1.2 0 2.3-1.2 3.6-2.9"/></svg></button>
+      <button data-go="me" aria-label="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-4 4-5.8 7.5-5.8s6.5 1.8 7.5 5.8"/></svg></button>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet"><div class="grab"></div><div class="sh"><h3 id="shT"></h3><button class="x" id="shX" aria-label="關閉">×</button></div><div class="sb" id="shB"></div></div>
+    <div class="banner" id="banner"><div class="ic2"></div><div><b>煦暖曆</b><span id="bnT"></span></div></div>
+    <div class="toast" id="toast"></div>
+    <div class="homebar" id="hb"></div><button class="homehit" id="homehit" aria-label="回桌面"></button>
+  </div></div>
+  </div>
+
+  <aside class="guide">
+    <p class="eyebrow">WeLink 試用報告 04・12/06 更新</p>
+    <h1>煦暖曆・桌面限動</h1>
+    <p>朋友發的限動會出現在你的手機桌面。左邊是可以點的模擬 App，介面結構照 WeLink 示意畫面，只做美化；日曆頁是 12/03 上稿包的真實內頁（2027/1/1–1/5，九本），示範的「今天」是 1/5。按手機上方的「回桌面」隨時回到桌面。</p>
+    <h2 class="gh">試試看</h2>
+    <ol class="tasks" id="tasks"></ol>
+    <h2 class="gh">介面照 WeLink</h2>
+    <ul class="rl">
+      <li><b>限動首頁</b><span>右上收件匣和好友、朋友頭像列、方形大卡、發限動或回覆、把限動加到桌面</span></li>
+      <li><b>收件匣</b><span>收到的、寄出的兩欄，原本的「回憶」併進來</span></li>
+      <li><b>發限動</b><span>打字、照片、語錄、手寫、貼紙；思源黑體或思源宋體、小中大、九色加特殊色彩、120 字</span></li>
+      <li><b>預覽</b><span>切換小中大，送給全部朋友，或一位一位複選</span></li>
+      <li><b>桌面小工具</b><span>小的只放名字；中、大放名字和時間，不放留言</span></li>
+      <li><b>加入小工具</b><span>選尺寸，選要顯示哪位朋友</span></li>
+    </ul>
+    <h2 class="gh">WeLink 沒有、煦暖曆加的</h2>
+    <ul class="rl">
+      <li>點開是全螢幕限動（IG 版型），可以蓋暖、讚、哈印章</li>
+      <li>私下回只有發的人看得到；按「回覆」是發一則只給對方的限動</li>
+      <li>用今天的語錄發限動，可以換成自己的照片</li>
+      <li>日曆頁的語錄留言放在頁面下方小氣泡，點開看全部</li>
+      <li>手寫直接能用（鉛筆、鋼筆、粉筆、螢光筆），還能點照片主體做成去背貼紙</li>
+      <li>「我的」放收藏的語錄、邀請名額、貼紙解鎖進度</li>
+    </ul>
+    <h2 class="gh">邀請名額 5／2</h2>
+    <ul class="rl">
+      <li>買家邀 5 位，朋友各邀 2 位，朋友的朋友不能再邀，一本最多 16 人</li>
+      <li>名額用到 2028/1/1；移除好友 7 天後名額才回來</li>
+      <li>連續發限動 7 天解鎖聖誕貼紙，邀滿 5 位解鎖燙金邊框</li>
+    </ul>
+    <h2 class="gh">還沒做進 demo</h2>
+    <p class="todo">今日一題、連續暖度、戳一下、生日共寫頁、每週回顧分享到 IG、抄寫語錄、貼紙回應、朋友買了自動升級</p>
+    <p class="legend">日曆內頁是真實上稿內容；朋友、照片、留言是示意資料。重新整理會回到初始狀態。</p>
+  </aside>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=[['linen','石墨'],['bay','煦暖藍'],['shoal','淺灘'],['dusk','暮色'],['wist','紫藤'],['ember','餘燼']];
+const CHEX={linen:'#4A4A4A',bay:'#5F8FC9',shoal:'#8FCBCB',dusk:'#B5A2D9',wist:'#C792CE',ember:'#8C2D4B'};
+const F={me:{n:'艾莉',a:'艾'},fen:{n:'小芬',a:'芬'},zhe:{n:'阿哲',a:'哲'},ma:{n:'媽媽',a:'媽'},an:{n:'小安',a:'安'}};
+// 12.03 手機版日曆小工具上稿包（2027/01/01–01/05，九本）
+const BK={"gh": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "語錄": "今天也沒有成為更好的人，但成功活到了今天。", "img": "a/b/gh_0101.png"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "語錄": "我是一個很自律的人，每次下定決心，都撐不過第二天。", "img": "a/b/gh_0102.png"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "語錄": "我的財富自由，就是自由地沒有財富。", "img": "a/b/gh_0103.png"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "語錄": "我上班領的不是薪水，是精神賠償金。", "img": "a/b/gh_0104.png"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "語錄": "如果生活擊倒你，那就躺好。", "img": "a/b/gh_0105.png"}], "em": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "標題": "先求神的國，必得豐盛供應", "語錄": "當我們追求生命，把神的國、神的義放在首位時，那衣食住行的需要，神會主動加給我們的。", "作者": "何照洪", "書名": "《哥林多前書靈拾》", "img": "a/b/em_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "經文": "看哪，耶和華大而可畏之日未到以前，我必差遣先知以利亞到你們那裡去。他必使父親的心轉向兒女，兒女的心轉向父親，免得我來咒詛遍地。", "經文出處": "瑪拉基書4：5-6", "語錄": "神在尋找一個人，你不是那個跟著大家罵上罵下的人，你是那個真正站在破口當中，體會那個撕裂的掙扎。", "作者": "柳子駿", "書名": "《你吃的鹽跟我吃的飯不一樣！：6個跨越世代的關鍵合一力》", "img": "a/b/em_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "經文": "喜樂的心乃是良藥；憂傷的靈使骨枯乾。", "經文出處": "箴言17：22", "語錄": "幽默是神的恩賜，不是我們可以排除的裝飾性或多餘的品質，而是很多致死的罪的積極敵手。", "作者": "卜洛克（C. Hassell Bullock）", "書名": "《詩歌智慧書導論（2版）》", "img": "a/b/em_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "經文": "所以你們務要從他們中間出來，與他們分別，不要沾不潔淨的物，我就收納你們。", "經文出處": "哥林多後書6：17", "語錄": "要如何突破同溫層和慣習的形塑呢？走出去！被愛吸引出去！走出舒適圈！否則我們很難意識到不同的想法和作法。", "作者": "吳孟翰", "書名": "《腳前的燈、路上的光：聖經與處境詮釋》", "img": "a/b/em_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "經文": "你從水中經過，我必與你同在；你蹚過江河，水必不漫過你；你從火中行過，必不被燒，火焰也不著在你身上。", "經文出處": "以賽亞書43：2", "語錄": "雖然人生會遇到風浪與危險，但相信上帝主宰世界的秩序，最終會讓人得亨通。", "作者": "曾宗盛", "書名": "《舊約聖經詩歌與智慧文學》", "img": "a/b/em_0105.jpg"}], "xn": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "標題": "這會是美好的一年", "語錄": "「Ｓ，新年快樂。剛在人群裡看過跨年煙火，美則美矣，生命裡的花火不知道是被點燃了，還是已經消逝。那是一樣的嗎？在人潮的推擠中高喊新年快樂的經驗還是美好得令人發熱。惟有瘋狂是真實的。我現在仍隨捷運車廂在地底搖晃著，好像醉了但應該沒有，只是話有點多。傳訊給妳只是想分享讓妳知道。希望妳快樂，希望我能是妳的快樂。」", "作者": "林達陽", "出處": "慢情書：我們會在更好的地方相遇嗎？－《新年快樂》", "img": "a/b/xn_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "標題": "專注於自己的路", "語錄": "這些看似不那麼顯眼的底層能力，往往比我們想像的更關鍵。每個人真正的競爭對手，不是別人，而是「時間」與「自己」。", "作者": "薛雅齡", "出處": "《啟動成就引擎：打造動態賽道上的職場影響力》", "img": "a/b/xn_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "標題": "擁抱不同的情緒", "語錄": "生命是由喜悅與痛苦共同交織而成，我們會經歷快樂、感激、喜悅、挫折、心碎、失敗⋯⋯等各種情緒，而挫敗與心碎這些經歷，都可以讓我們的心變得更柔軟，待人更溫柔。", "作者": "留佩萱", "出處": "《尋找復原力》", "img": "a/b/xn_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "標題": "把自己歸零", "語錄": "世界越來越美了。我獨自一人，卻很自在。我別無所求，只想被陽光曬透。我渴望成熟。準備好死去，準備好重生。", "作者": "赫曼．赫塞", "出處": "《分水嶺》", "img": "a/b/xn_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "標題": "好好生活，好好活著", "語錄": "世界上只有一種英雄主義，那就是認清生活的真相後，依然熱愛生活。", "作者": "羅曼．羅蘭", "出處": "《米開朗基羅傳》", "img": "a/b/xn_0105.jpg"}], "tr": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "國家": "澳洲", "景點": "尖峰石陣", "標語": "走入石林荒漠，聽風刻下古海年輪", "英文標題": "ANCIENT SEA STONE FOREST", "景點介紹": "西澳南邦國家公園的海岸沙原上，尖峰石陣距珀斯北方約兩百公里，自金色荒漠中豎起，像被海風削瘦的石林。這些石灰岩柱由遠古海床貝殼沉積形成，經雨水溶蝕與風沙剝露，留下高低錯落的身影。沿著木棧道靠近，再回望低矮灌木與藍天，岩尖在午後光裡投下細長陰影。", "旅遊提醒": "尖峰石陣位於西澳南邦國家公園，春秋氣候較舒適，春季還可見野花；夏季炎熱乾燥，午後日照與風沙明顯。建議清晨或傍晚前往，攜帶足量飲水、防曬用品、帽子與薄外套。步道多為沙地，穿好走包鞋，依園區路線行進，自駕避免夜間趕路，並留意袋鼠等野生動物。", "座標": "30.6036 S，115.1566 E", "時區": "UTC+8", "海拔": "60m", "氣候": "地中海型氣候", "img": "a/b/tr_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "國家": "日本", "景點": "明治神宮", "標語": "穿過神木鳥居，聽新歲在森間祈願", "英文標題": "PRAYERS BEYOND THE TORII", "景點介紹": "東京原宿的廣闊林苑深處，明治神宮以高聳鳥居隔開街聲，碎石參道在冬日冷光與杉木氣息中延伸。這裡供奉明治天皇與昭憲皇太后，初詣時人潮在南神門前投幣、合掌，木鈴聲在簷下細細響起。沿著奉納酒樽牆慢行再回望，白色燈籠與杉影留在清晨薄霧裡。", "旅遊提醒": "明治神宮初詣以元旦至三日人潮最多，清晨或傍晚較好行走，建議搭電車並預留進出站時間。東京冬季乾冷，請穿保暖外套、圍巾與好走鞋，備現金投賽錢，御守櫃檯常需久候。若遇雨雪，石板與碎石路易濕滑，請放慢腳步。參拜前於手水舍淨手，境內放低音量，依動線耐心排隊。", "座標": "35.6748° N，139.6996° E", "時區": "UTC+9", "海拔": "46m", "氣候": "溫帶濕潤氣候", "img": "a/b/tr_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "國家": "澳洲", "景點": "雪梨港", "標語": "駛入帆影港，見證海灣與鋼橋", "英文標題": "SAILS AND STEEL", "景點介紹": "雪梨港展開在澳洲東岸的沉水海灣，藍水切入城市，岬角、渡輪與海鷗在晨光裡交錯。1932年通車的港灣大橋連起北岸與岩石區，貝尼朗角上的歌劇院由烏松設計，白色帆殼迎著海風展開。旅人沿環形碼頭前行，穿過咖啡香與船班廣播，回望橋影壓在濕亮水面，船笛從桅杆間傳來。", "旅遊提醒": "雪梨港四季皆宜，春秋氣候最舒適；夏季日照強、紫外線高，建議戴帽、擦防曬並補充水分。搭渡輪或沿港邊步行可備薄外套，海風較涼；黃昏與假日人潮多，請留意隨身物品、靠右行走及上下船安全。若參觀歌劇院周邊，依現場動線拍照停留，避免阻礙通行。冬季早晚偏涼，雨天備傘。", "座標": "33.8621° S，151.2621° E", "時區": "UTC+11", "海拔": "0m", "氣候": "副熱帶濕潤氣候", "img": "a/b/tr_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "國家": "美國", "景點": "時代廣場", "標語": "走入霓虹路口，見證午夜倒數之光", "英文標題": "NEON COUNTDOWN CROSSROADS", "景點介紹": "時代廣場展開在曼哈頓中城，百老匯斜切第七大道，樓面螢幕像垂直河流照亮都市峽谷。1904年《紐約時報》遷入一號大樓，廣場因而得名，1907年起跨年水晶球在屋頂緩緩降下。旅人從地鐵口靠近，穿過劇院招牌、報攤與計程車鳴笛，冬夜冷風貼著臉，回望濕亮路面映著一片紅藍交錯光。", "旅遊提醒": "時代廣場四季皆可前往，春秋天氣較舒適；夏季悶熱、午後易有陣雨，冬季風大寒冷，跨年人潮與管制嚴格。建議白天到夜間結伴行動，穿好走的鞋，留意隨身物品與街頭兜售，拍照時勿阻礙通行。節慶期間提早查交通、廁所與集合點，並備少量飲水，深夜返程可搭地鐵或計程車。", "座標": "40.7580 N，73.9855 W", "時區": "UTC-5", "海拔": "16m", "氣候": "副熱帶濕潤氣候", "img": "a/b/tr_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "國家": "巴勒斯坦", "景點": "星星街", "標語": "走入星辰古道，見證朝聖千年光", "英文標題": "WALK THE STAR ROAD", "景點介紹": "伯利恆山城的星星街沿石灰岩坡地蜿蜒，從舊城集市通往聖誕教堂，晨光落在窄巷、拱門與米色牆面上。這條路被視為約瑟與瑪利亞抵達馬槽的路徑，也是昔日朝聖者進城的軸線。旅人穿過木門與香料攤，腳步聲在磨亮的石板上輕響，回望石牆間一線藍天。", "旅遊提醒": "伯利恆春秋氣候較舒適，冬季偏冷且偶有降雨，參觀星星街可安排上午避開人潮，午後日照強時注意防曬。街區多石板路與緩坡，建議穿好走鞋並留意階梯；進入教堂或宗教場所請衣著端莊、降低音量，隨身備水，並出發前確認當地交通與安全訊息，避免夜間單獨行走。", "座標": "31.7058° N，35.2031° E", "時區": "UTC+2", "海拔": "787m", "氣候": "地中海型氣候", "img": "a/b/tr_0105.jpg"}], "fl": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "花名": "臘梅", "學名": "Chimonanthus praecox", "花語": "傲骨寒香", "語錄": "你熬過的那些苦，不是為了證明自己多堅強，而是讓你知道，往後再大的風雪，也吹不散心裡的光。", "花期與產地": "臘梅約於12月至翌年2月開花，原產地多被認為在中國中部至東部。它常生於向陽山坡、溪谷與疏林邊緣，偏愛排水良好的土壤；園藝上多植於庭院、牆隅或製作盆景，也延續了冬日折枝清供、近身賞香的傳統。", "花卉簡史": "臘梅之名，常由蠟質花瓣與寒冬開放而來；其花小而半透明，黃如蜜蠟，香氣清冽。原生於中國中部一帶，早期多見於山坡、溪谷旁，落葉枝條未吐新綠時，花已先綻。在江南庭園與盆景栽培中，臘梅常植於窗前、牆隅，借冬日清香點醒庭院。它不以繁盛取勝，而以裸枝上凝蠟般的花朵迎霜吐香。冷色季節裡，那抹溫黃與深遠芬芳，遂被引申為傲骨寒香：在逆境中守住清明，也保有柔韌的氣度。", "img": "a/b/fl_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "花名": "龍遊梅", "學名": "Prunus mume", "花語": "高尚的品格", "語錄": "真正的善良，不需要所有人都看見；你默默守住的體貼與分寸，終有一天，會成為別人信任你的理由。", "花期與產地": "龍遊梅多於1月至3月間先花後葉，梅原生於中國中南部至西南部，之後傳入東亞各地。野生植株常沿山坡疏林與溪谷生長，偏愛向陽、肥沃而排水良好的土地；其盤曲枝姿尤適合庭植與盆景，也承載著傳統賞梅文化。", "花卉簡史": "龍遊梅之名，來自枝條盤曲如龍遊水勢，是梅花中姿態鮮明的品系。其花多為白至淡粉，先葉開放，清香含蓄；梅原生與早期栽培多見於中國長江流域，後在日本庭園亦受珍視。園藝上常取其虯枝入盆景或庭植，冬末初春開花，於曲折枝影間見清雅。它不以繁花取勝，而以寒中吐蕊、枝幹自成風骨見長。彎而不屈的形態，映照高尚的品格：經霜仍守清芬，身姿迂迴，心性卻端正。", "img": "a/b/fl_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "花名": "吊竹梅", "學名": "Tradescantia zebrina", "花語": "堅韌不拔", "語錄": "其實，你可以累，也可以偶爾流淚，只要心裡還願意向前，眼前的風雨就不會成為一生的阻礙。", "花期與產地": "吊竹梅在暖地可於4月至9月陸續開花，原生範圍由墨西哥延伸至哥倫比亞。它多在季節性乾燥熱帶的林緣與岩坡蔓生，也能適應明亮半陰處；園藝上常用作吊盆、室內觀葉與暖地地被，亦能沿牆腳成片鋪展。", "花卉簡史": "吊竹梅之名，來自匍匐或下垂的莖蔓，以及帶紫、銀綠條紋的葉片，形似可懸掛觀賞的竹葉。它原生於中美洲至墨西哥一帶，喜溫暖濕潤，節間易生根，因而能迅速鋪展成片。在歐洲園藝中，吊竹梅常作溫室與室內垂吊植物，後來也普遍用於陽台、窗邊與半陰庭園。其葉色在陰影裡仍保有光澤，枝蔓即使折損也能從節點再生。這種貼地延伸、逢隙生長的姿態，使「堅韌不拔」不只是一句花語，而是它日常生長的印記。", "img": "a/b/fl_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "花名": "珍珠梅", "學名": "Sorbaria sorbifolia", "花語": "堅定的心", "語錄": "也請記得，當所有聲音都勸你放棄，請再聽一次自己的心；它比恐懼更清楚，你真正想抵達哪裡。", "花期與產地": "珍珠梅在溫帶約於6月至8月開花，原生於西伯利亞、蒙古至俄羅斯遠東一帶。它常沿冷涼地區的林緣、河谷與濕潤坡地形成灌叢，耐寒且萌蘗力強；庭園多將其配置於自然式花境、坡地或綠籬，也能用於坡面綠化。", "花卉簡史": "珍珠梅之名，多因初綻花蕾細圓如珠、盛開時潔白似梅而來。它為薔薇科落葉灌木，羽狀複葉清秀，夏日抽出蓬鬆花序，常見於中國北方、東北亞至西伯利亞一帶。在園藝栽培中，它耐寒、萌蘗力強，常被植於庭園邊界、坡地與自然式花境，形成柔亮的白色層次。繁密花穗從枝端穩穩展開，經風雨仍能再抽新枝；那份不張揚的韌性，使珍珠梅的潔白花影延伸為「堅定的心」。", "img": "a/b/fl_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "花名": "冰晶花", "學名": "Mesembryanthemum crystallinum", "花語": "冷冽中的溫柔", "語錄": "你要知道，有些人的柔軟不是因為未曾受傷，而是在見過冷漠以後，依然願意把體貼留給這個世界。", "花期與產地": "冰晶花約在4月至7月開花，原生分布橫跨地中海、北非、阿拉伯半島及非洲西南部。它適應日照強烈、鹽分較高的海岸砂地與乾燥荒地，也能承受乾旱與海風；園藝上常用於岩石園、低矮地被，以及日照充足的盆器栽培。", "花卉簡史": "冰晶花之名，多指葉面覆有透明囊泡的冰花類植物，陽光下如細碎霜晶。它原生或早期多見於南非、納米比亞沿海乾地，肉質葉能貯水，花朵常呈白、粉或淡紫色，貼近地面綻放。在歐洲園藝中，它常被作為耐旱地被或盆栽，引入地中海式庭園，為石縫與沙質花壇添上清亮光感。那些似冰的晶點並非寒意，而是植物在乾燥環境中的保護。冷亮外表下藏著柔軟花瓣與蓄水葉身，因而延伸出「冷冽中的溫柔」：克制、清澈，卻仍願意盛開。", "img": "a/b/fl_0105.jpg"}], "ar": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "星座": "牡羊座", "今日主題": "新年聚會邀請出現，條件問清再出發", "今日運勢": "給牡羊座的你，今天新年第一天可能出現新的聚會邀請，機會不錯但條件還不完整。先問清時間條件和選擇空間，不必立刻上場，選對重點再出發。", "宜": "先完成最關鍵任務，心裡也會更有底", "忌": "別為了表現承接過量，容易忽略感受", "幸運色": "木質棕", "幸運數字": "7", "幸運物": "皮革筆記本", "事業星等": "5", "事業": "這時適合主動說明目前進度，正是把握好機會的時候。", "財富星等": "3", "財富": "若願意完成必要帳務整理，金錢選擇會更加清楚。", "人際星等": "2", "人際": "此刻先多聽一點對方需求，先看清楚再決定更好。", "愛情星等": "4", "愛情": "記得把內心需求放前面，也能讓真心被好好看見。", "月亮標題": "你正在看清外界期待，表現界線值得你主動回應", "月亮小字": "新的一年不必一開始就全部答應，先問清楚，再決定要走進哪一扇門。", "語錄": "新年聚會邀請出現，條件問清再出發", "作者": "牡羊座", "img": "a/b/z_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "星座": "牡羊座", "今日主題": "個人決定要想清，先分清楚真正需要", "今日運勢": "給牡羊座的你，今天一個重要的個人決定很可能到眼前，先分清真正想要和外界期待。現在可以做決定，但條件與後果要一起衡量，先照目前能做到的部分開始。", "宜": "主動回報目前進度，能讓彼此步調更穩", "忌": "避免未確認就公開承諾，更難收尾", "幸運色": "奶油白", "幸運數字": "8", "幸運物": "便條紙本", "事業星等": "3", "事業": "只要願意完成手邊核心任務，照原本安排就很足夠。", "財富星等": "4", "財富": "現在先比較不同理財方案，今天更適合理性消費。", "人際星等": "4", "人際": "互動會變得更加自在，也適合主動分享你的想法。", "愛情星等": "2", "愛情": "與其刻意迎合對方期待，不如確認彼此目前心意。", "月亮標題": "重新面對工作目標，責任分量正等待更完整線索", "月亮小字": "重要的決定不用一口氣想完，先確定自己真正要的，其餘慢慢來。", "語錄": "個人決定要想清，先分清楚真正需要", "作者": "牡羊座", "img": "a/b/z_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "星座": "牡羊座", "今日主題": "日常支出要重排，先分需要還是想要", "今日運勢": "給牡羊座的你，今天日常花費或許比預期多了一些，有限資源要排好順序。先分清必要支出和一時想買，調整小額習慣就能守住整體預算。", "宜": "盤點共同資源，彼此會更容易理解", "忌": "別在壓力下答應借貸，心裡反而更累", "幸運色": "海洋綠", "幸運數字": "8", "幸運物": "封蠟印章", "事業星等": "3", "事業": "不妨先完成手邊核心任務，能讓步調維持得更穩。", "財富星等": "1", "財富": "不需要只看眼前短期回報，想清楚真正需求反而更好。", "人際星等": "4", "人際": "也容易收到善意回應，也適合主動分享你的想法。", "愛情星等": "3", "愛情": "談到關係前看清重要條件，把眼前事情做好就好。", "月亮標題": "當安全距離需要答案，深層需要仍由你決定節奏", "月亮小字": "錢花在哪裡，心就停在哪裡，留下真正重要的，少買一點也安心。", "語錄": "日常支出要重排，先分需要還是想要", "作者": "牡羊座", "img": "a/b/z_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "星座": "牡羊座", "今日主題": "互動開始有進展，先看行動再下判斷", "今日運勢": "給牡羊座的你，今天原本曖昧的互動可能出現進展，先享受靠近也留意彼此步調。事情有往前的機會，但速度不必一下拉得太快，把期待和現況分開看會更準確。", "宜": "確認借貸與分配條件，能替心留空間", "忌": "避免用控制換取安心，會讓方向混亂", "幸運色": "霧粉色", "幸運數字": "7", "幸運物": "卡夾", "事業星等": "4", "事業": "做事節奏會穩定許多，也適合完成手邊核心任務。", "財富星等": "1", "財富": "比起只看眼前短期回報，不如保留一點彈性資金。", "人際星等": "3", "人際": "參與討論前看清重要條件，把眼前事情做好就好。", "愛情星等": "2", "愛情": "記得把舒服相處放前面，放慢一點反而會更加穩。", "月亮標題": "為藏起顧慮留一條路，深層需要不用再向誰證明", "月亮小字": "靠近的感覺很好，但不必急著定義，看對方怎麼做，比聽他怎麼說更準。", "語錄": "互動開始有進展，先看行動再下判斷", "作者": "牡羊座", "img": "a/b/z_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "星座": "牡羊座", "今日主題": "考試準備別拖延，行程細節記得確認", "今日運勢": "給牡羊座的你，今天考試報告或申請期限也許靠近，先做會影響別人的項目，剩下內容再依序完成。先拆成每天能完成的小進度，照表執行比最後集中熬夜有效。", "宜": "查一項想學的新主題，也能照顧感受", "忌": "別在不了解時急著批判，反而更難收尾", "幸運色": "珊瑚紅", "幸運數字": "2", "幸運物": "隨身書", "事業星等": "3", "事業": "比起一次扛下所有責任，不如完成手邊核心任務。", "財富星等": "3", "財富": "若願意比較不同理財方案，能讓後續安排更安心。", "人際星等": "4", "人際": "今天適合多聽一點對方需求，也容易收到善意回應。", "愛情星等": "4", "愛情": "也能讓真心被好好看見，也適合主動表達你的在意。", "月亮標題": "真正想要的心中地圖，新鮮觀點不用再向誰證明", "月亮小字": "期限在前面，焦慮也在前面，把大事切成小步，今天只走一步就好。", "語錄": "考試準備別拖延，行程細節記得確認", "作者": "牡羊座", "img": "a/b/z_0105.jpg"}], "ge": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "星座": "雙子座", "今日主題": "新年先把帳算清，安心開始新的安排", "今日運勢": "給雙子座的你，今天新年第一天適合把共同支出或借貸問題說清楚，對方也願意配合。先確認金額、期限和各自責任，再開始新的安排會更安心。", "宜": "盤點共同資源後，把固定支出算清楚", "忌": "別在壓力下答應借貸；避免支出超額", "幸運色": "珍珠白", "幸運數字": "6", "幸運物": "卡夾", "事業星等": "4", "事業": "會議議程迎來調整空間，主動提出更有效率的流程，新的選項會因此打開。", "財富星等": "5", "財富": "留意退款進度帶來的變化，補齊資料主動取回權益，有機會帶來漂亮成果。", "人際星等": "3", "人際": "今天留意一句誤會；補充事實與原來意思，細節能逐步得到照顧。", "愛情星等": "4", "愛情": "新的重點落在未來想像，把共同方向變成可完成計畫，容易得到不錯回應。", "月亮標題": "今天先理解親密界線，每次轉折都有它的意義", "月亮小字": "親密界線沒有催你決定，只是請你理解自己。不急著固定共享責任，你能安心回應自己。", "語錄": "新年先把帳算清，安心開始新的安排", "作者": "雙子座", "img": "a/b/z_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "星座": "雙子座", "今日主題": "靠近以前多問一句，安心比浪漫重要", "今日運勢": "給雙子座的你，今天一段關係可能讓你既想靠近又有點不安，對方的態度未必像你想得那麼明確。不妨直接問清彼此期待，再決定投入多少。", "宜": "確認借貸與分配條件，先確認實際負擔", "忌": "不要用控制換取安心，別急著作承諾", "幸運色": "珍珠白", "幸運數字": "2", "幸運物": "密封小袋", "事業星等": "4", "事業": "把目光放回分工界線，主動串起最適合的合作方式，新的選項會因此打開。", "財富星等": "3", "財富": "新的重點落在家庭支出，說清共同費用的分攤，你會看見實際進度。", "人際星等": "4", "人際": "共同興趣成為重點，提出新觀點讓交流更有火花，新的選項會因此打開。", "愛情星等": "4", "愛情": "距離變化需要回應；主動安排一次專心的靠近，資源可能開始流動。", "月亮標題": "先聽懂信任分寸，好奇與不安都可以被理解", "月亮小字": "親密界線一時顯得混亂，真正需要的是分清輕重。把還沒說完的心意留給理解，疑問仍能保有空間。", "語錄": "靠近以前多問一句，安心比浪漫重要", "作者": "雙子座", "img": "a/b/z_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "星座": "雙子座", "今日主題": "身體已發出提醒，休息不能繼續拖延", "今日運勢": "給雙子座的你，今天精神看起來還能撐，身體卻可能用疲倦、肩頸緊繃或睡不飽提醒你。先取消一項非必要安排，好好休息比硬撐更有效。", "宜": "先排三項優先工作，也替進度留餘裕", "忌": "別同時開太多任務，先停一下，小心分心", "幸運色": "卡其色", "幸運數字": "5", "幸運物": "眼鏡布", "事業星等": "1", "事業": "面試準備正在等待安排，把必要資料備齊，不會留下更多負擔。", "財富星等": "4", "財富": "價格條件正在等待安排，在條件清楚時取得好交易，資源可能開始流動。", "人際星等": "3", "人際": "面對群組訊息，抓住重點再補充脈絡，每一步都會有清楚著落。", "愛情星等": "3", "愛情": "眼前的生活分工值得留意，把日常責任重新分配，後續銜接會比較自然。", "月亮標題": "替工作節奏留個轉彎，不同聲音會找到共存方式", "月亮小字": "你對生活秩序的感受，今天不必急著說明。讓這次選擇回到真實需要，你會看見真正重點。", "語錄": "身體已發出提醒，休息不能繼續拖延", "作者": "雙子座", "img": "a/b/z_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "星座": "雙子座", "今日主題": "計畫要重新評估，省力不等於沒努力", "今日運勢": "給雙子座的你，今天原本想好的學習或出遊安排可能多出限制，臨時改動反而讓你找到更省力的做法。先比較時間與費用，再選真正適合的方案。", "宜": "安排固定休息時間；讓身體有時間回應", "忌": "別再久坐忘記起身，以免作息越來越亂", "幸運色": "木質棕", "幸運數字": "4", "幸運物": "計時器", "事業星等": "1", "事業": "關於遠距協作，將回覆時間與界線對齊，可以避免後續反覆。", "財富星等": "2", "財富": "購物清單需要回應；刪去只是想要的項目，會減少來回修改。", "人際星等": "4", "人際": "新圈子正慢慢成形；大方展現觀點吸引合拍夥伴，新的選項會因此打開。", "愛情星等": "3", "愛情": "重要日子迎來調整空間，用簡單方式表達心意，日常節奏會更順手。", "月亮標題": "別急著定義工作節奏，你能一邊理解一邊前進", "月亮小字": "今天的生活秩序有些陌生，卻不代表走錯。把忙碌界線放回心裡，你能保留修改空間。", "語錄": "計畫要重新評估，省力不等於沒努力", "作者": "雙子座", "img": "a/b/z_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "星座": "雙子座", "今日主題": "別讓語氣先一步，關係需要好好說明", "今日運勢": "給雙子座的你，今天在意的人可能一句話沒說完整，讓你很快聯想到最壞結果。先別急著反駁，問清對方真正意思，誤會就有機會停在這裡。", "宜": "先確認彼此期待就好，讓彼此更好配合", "忌": "別替對方猜測答案，避免關係留下誤會", "幸運色": "銀灰色", "幸運數字": "5", "幸運物": "手寫卡片", "事業星等": "2", "事業": "新的重點落在臨時任務，把接手範圍說明白，事情會回到可處理範圍。", "財富星等": "3", "財富": "當儲蓄目標需要決定，把金額拆成固定比例，日常節奏會更順手。", "人際星等": "3", "人際": "鄰里往來正出現變化，維持禮貌與舒服距離，安排會回到舒服秩序。", "愛情星等": "3", "愛情": "今天留意共同興趣；找到兩人都享受的活動，每一步都會有清楚著落。", "月亮標題": "讓彼此期待多待一會，保留未知也能安心往前", "月亮小字": "你在關係位置裡看見轉折，也能選擇慢一點。把相處方式分出先後，誤解不會繼續堆高。", "語錄": "別讓語氣先一步，關係需要好好說明", "作者": "雙子座", "img": "a/b/z_0105.jpg"}], "sc": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "星座": "天蠍座", "今日主題": "新年先收好心意，把真話留給重要人", "今日運勢": "給天蠍座的你，今天新年問候一來一往，有人的回覆比預期更暖。別忙著把每個群組都顧到，先回覆真正惦記的人，那段關係會從一句真話開始靠近。", "宜": "寫下三個溝通重點，替後續保留彈性", "忌": "別在資訊不全時轉傳，避免過度承擔", "幸運色": "銀灰色", "幸運數字": "6", "幸運物": "迴紋針", "事業星等": "3", "事業": "把目光放回會議議程，整理成三個討論重點，接下來更容易銜接。", "財富星等": "4", "財富": "退款進度出現可用線索，補齊資料主動取回權益，新的進度有望順利展開。", "人際星等": "5", "人際": "一句誤會來到眼前，用坦白對話重新建立理解，重要選擇會帶來長期助力。", "愛情星等": "3", "愛情": "未來想像有了新的進度；交換彼此對生活的期待，每個環節都能慢慢就位。", "月亮標題": "有些沉默需要被說明，可靠的人會尊重你的界線", "月亮小字": "有關理解落差的疑問，會在安全以後逐漸明白。讓心裡期待走進現實，真正可靠的機會會留下。", "語錄": "新年先收好心意，把真話留給重要人", "作者": "天蠍座", "img": "a/b/z_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "星座": "天蠍座", "今日主題": "線索正在換方向，先選你真正在意的", "今日運勢": "給天蠍座的你，今天整理假期安排時，某個新消息讓原本的打算需要調整。先別急著答應大家，列出自己最想保留的一件事，決定就會踏實許多。", "宜": "先確認對方理解，替自己保留選擇空間", "忌": "避免同時回覆太多人，免得步調被打亂", "幸運色": "薄荷綠", "幸運數字": "8", "幸運物": "自動鉛筆", "事業星等": "3", "事業": "留意分工界線帶來的變化，把每個人的交付說清楚，整體狀況能保持穩定。", "財富星等": "4", "財富": "面對家庭支出，用更好的配置降低整體成本，能替收穫增加完成度。", "人際星等": "5", "人際": "共同興趣成為重點，提出新觀點讓交流更有火花，新的連結有望快速成形。", "愛情星等": "3", "愛情": "今天從距離變化開始；確認近期各自需要的空間，關係能照原有方向前進。", "月亮標題": "先聽懂話裡的真意，答案會從細節裡長出來", "月亮小字": "面對話裡真意，你不需要給出堅強回應。把事實和過往陰影分開，信任會少一點勉強。", "語錄": "線索正在換方向，先選你真正在意的", "作者": "天蠍座", "img": "a/b/z_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "星座": "天蠍座", "今日主題": "別讓表面代替你，界線清楚才安心些", "今日運勢": "給天蠍座的你，今天和喜歡的人碰面或傳訊息時，你會發現自己一直配合對方的節奏。若心裡其實不舒服，就坦白說出界線，真誠比討好更能讓關係前進。", "宜": "整理今天的儀容，讓步調符合目前狀況", "忌": "別為了被看見而逞強，免得再次返工", "幸運色": "向日葵黃", "幸運數字": "5", "幸運物": "手機掛繩", "事業星等": "3", "事業": "今天從面試準備開始；整理最能說明能力的經驗，細節能逐步得到照顧。", "財富星等": "4", "財富": "採買條件有了新的進度；在條件清楚時取得好交易，財務安排會迎來正向變化。", "人際星等": "2", "人際": "今天適合整理群組訊息；別急著在眾人前回應，能替重要細節把關。", "愛情星等": "3", "愛情": "留意生活分工帶來的變化，把日常責任重新分配，安排會回到舒服秩序。", "月亮標題": "讓決定忠於自己，保留疑問並不代表拒絕", "月亮小字": "關於心裡警報，你已有直覺，只是還需要線索。先看懂自己的反應，你會看見真正重要的事。", "語錄": "別讓表面代替你，界線清楚才安心些", "作者": "天蠍座", "img": "a/b/z_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "星座": "天蠍座", "今日主題": "擔心不等於事實，先把眼前看清楚些", "今日運勢": "給天蠍座的你，今天準備做一個個人決定時，很容易先想到最壞結果。先把已經確定的資訊寫下來，再處理還沒發生的擔心，你會知道哪一步可以放心去做。", "宜": "穿上讓自己安心的衣服，便於確認", "忌": "避免立刻否定自己，避免增加誤會", "幸運色": "珊瑚紅", "幸運數字": "7", "幸運物": "太陽眼鏡", "事業星等": "3", "事業": "遠距協作正慢慢成形；固定同步節點與紀錄方式，事情會按合理速度推進。", "財富星等": "4", "財富": "購物清單迎來調整空間，把握真正需要的合理價格，好想法能開始落地。", "人際星等": "1", "人際": "新圈子正等待清楚回應，觀察氣氛與界線，會讓眼前壓力下降。", "愛情星等": "3", "愛情": "今天適合整理重要日子；用簡單方式表達心意，能穩穩完成手邊進度。", "月亮標題": "讓直覺回到現實，真相比勉強維持更重要", "月亮小字": "你正在重看改變衝動，這不是多疑而是更加清楚。把不屬於你的責任放下，心裡才有餘裕保護自己。", "語錄": "擔心不等於事實，先把眼前看清楚些", "作者": "天蠍座", "img": "a/b/z_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "星座": "天蠍座", "今日主題": "需要也要排順序，把錢留給真需求吧", "今日運勢": "給天蠍座的你，今天看到想買的東西時，先別因折扣就立刻結帳。檢查本月固定支出，再問自己是真的需要還是只想紓壓，留下的錢會讓日子更有餘裕。", "宜": "先確認今天的預算，讓安排貼近真實", "忌": "別因情緒臨時加購，別把問題放大", "幸運色": "卡其色", "幸運數字": "5", "幸運物": "鈔票夾", "事業星等": "2", "事業": "臨時任務迎來調整空間，問清責任範圍，會讓不確定逐步下降。", "財富星等": "3", "財富": "眼前的儲蓄目標值得留意，把金額拆成固定比例，你能逐步掌握眼前變化。", "人際星等": "3", "人際": "處理鄰里往來時，維持禮貌與舒服距離，每次交流都會有清楚著落。", "愛情星等": "3", "愛情": "共同興趣正等待清楚回應，找到兩人都享受的活動，細節能逐步得到照顧。", "月亮標題": "把價值留在自己身上，別用沉默換取別人的在意", "月亮小字": "資源分配暫時沒答案，不必靠擁有證明安心。把安全感握回手上，不安不會代替事實。", "語錄": "需要也要排順序，把錢留給真需求吧", "作者": "天蠍座", "img": "a/b/z_0105.jpg"}], "vi": [{"日期": "2027/01/01", "月": "一月", "Month": "Jan", "日": "01", "星期": "星期五", "農曆": "十一月二十四", "節日節氣": "元旦", "今年剩餘天數": "364", "星座": "處女座", "今日主題": "新年預算留餘地，想做的事穩穩投入", "今日運勢": "給處女座的你，今天是新年第一天，整理全年預算時會發現一項真正想做的事值得留錢支持。先扣除固定開銷，再安排能長久負擔的金額，別一次全押。", "宜": "安排一件有趣的小事，替今天省力", "忌": "別為了注意而過度表現，不要全扛", "幸運色": "珊瑚紅", "幸運數字": "4", "幸運物": "幸運硬幣", "事業星等": "3", "事業": "會議議程正在調整，整理成三個討論重點，接下來更容易銜接。", "財富星等": "4", "財富": "眼前的退款進度值得留意，補齊資料主動取回權益，眼前機會更值得推進。", "人際星等": "3", "人際": "從一句誤會看見下一步，補充事實與原來意思，會讓相處少一點費力。", "愛情星等": "5", "愛情": "未來想像已有新訊號，把共同方向變成可完成計畫，有機會帶來漂亮感情回應。", "月亮標題": "別把熱愛變成考試，合適的人會看懂真心", "月亮小字": "有關心動期待的疑問，會在放鬆以後逐漸明白。讓心裡期待走進日常，真正合適的機會會留下。", "語錄": "新年預算留餘地，想做的事穩穩投入", "作者": "處女座", "img": "a/b/z_0101.jpg"}, {"日期": "2027/01/02", "月": "一月", "Month": "Jan", "日": "02", "星期": "星期六", "農曆": "十一月二十五", "今年剩餘天數": "363", "星座": "處女座", "今日主題": "聚會聊天換方法，不用句句表現完美", "今日運勢": "給處女座的你，今天參加聚會或回覆朋友訊息時，可能想嘗試不同的說話方式。先看對方反應再調整，不必每句都說得漂亮，真誠自然更容易被理解。", "宜": "主動表達欣賞，讓方法更容易執行", "忌": "避免用試探代替表達，避免責怪自己", "幸運色": "珊瑚紅", "幸運數字": "3", "幸運物": "造型別針", "事業星等": "3", "事業": "分工界線來到眼前，把每個人的交付說清楚，每個環節都能慢慢就位。", "財富星等": "3", "財富": "家庭支出需要回應；說清共同費用的分攤，資金節奏會更順手。", "人際星等": "3", "人際": "共同興趣成為重點，聊聊最近正在學的內容，原有安排可以繼續運作。", "愛情星等": "3", "愛情": "新的重點落在距離變化，確認近期各自需要的空間，細節能逐步得到照顧。", "月亮標題": "讓玩心重新回來，答案會從日常裡長出來", "月亮小字": "你正在重看發亮時刻，這不是反覆而是更加誠實。讓感受不必急著命名，下一步不需要現在決定。", "語錄": "聚會聊天換方法，不用句句表現完美", "作者": "處女座", "img": "a/b/z_0102.jpg"}, {"日期": "2027/01/03", "月": "一月", "Month": "Jan", "日": "03", "星期": "星期日", "農曆": "十一月二十六", "今年剩餘天數": "362", "星座": "處女座", "今日主題": "訊息語氣別多想，累了就先放下手機", "今日運勢": "給處女座的你，今天看到一則語氣簡短的訊息，可能忍不住猜對方是不是不高興。先確認實際內容，別在疲憊時替空白加戲，休息後再問會比較準。", "宜": "寫下三個溝通重點，讓判斷更有根據", "忌": "別在資訊不全時轉傳，保留休息空間", "幸運色": "淺紫色", "幸運數字": "5", "幸運物": "迷你筆記本", "事業星等": "4", "事業": "面對眼前的面試準備，主動呈現獨特觀點與價值，你能接住正在靠近的助力。", "財富星等": "2", "財富": "當採買條件需要決定，離開限時促銷畫面，會減少來回修改。", "人際星等": "2", "人際": "群組訊息正等待清楚回應，別急著在眾人前回應，會讓下一步更好安排。", "愛情星等": "2", "愛情": "生活分工正在調整，停止默默累積委屈，能保住原有選擇空間。", "月亮標題": "別急著替對方作答，今天只要理解多一點", "月亮小字": "關於重要對話，你已有感覺，只是還需要時間。先看懂自己的反應，你會看見真正重要的事。", "語錄": "訊息語氣別多想，累了就先放下手機", "作者": "處女座", "img": "a/b/z_0103.jpg"}, {"日期": "2027/01/04", "月": "一月", "Month": "Jan", "日": "04", "星期": "星期一", "農曆": "十一月二十七", "今年剩餘天數": "361", "星座": "處女座", "今日主題": "別把責任全攬下，先說清能做到哪裡", "今日運勢": "給處女座的你，今天有人臨時把事情交給你，資訊卻不完整，你可能又想先扛再說。把能完成的範圍和需要的協助講明白，別替別人的疏漏收尾。", "宜": "先確認對方理解，把眼前一步穩穩完成", "忌": "避免同時回覆太多人，別把小偏差放大", "幸運色": "淺紫色", "幸運數字": "8", "幸運物": "螢光筆", "事業星等": "3", "事業": "今天留意遠距協作；固定同步節點與紀錄方式，原有安排可以繼續運作。", "財富星等": "3", "財富": "今天留意購物清單；依使用頻率安排採買，每筆安排都會有清楚著落。", "人際星等": "1", "人際": "眼前的新圈子值得留意，觀察氣氛與界線，不會把問題繼續放大。", "愛情星等": "3", "愛情": "重要日子成為重點，用簡單方式表達心意，會讓相處少一點費力。", "月亮標題": "先聽懂真正意思，真心比勉強維持更重要", "月亮小字": "你從話裡意思看見自己，也看見哪些事不必勉強。先離開反覆自責的位置，你不必再假裝完全沒事。", "語錄": "別把責任全攬下，先說清能做到哪裡", "作者": "處女座", "img": "a/b/z_0104.jpg"}, {"日期": "2027/01/05", "月": "一月", "Month": "Jan", "日": "05", "星期": "星期二", "農曆": "十一月二十八", "節日節氣": "小寒", "今年剩餘天數": "360", "星座": "處女座", "今日主題": "生活問題分開修，已經夠好就先停手", "今日運勢": "給處女座的你，今天整理房間或調整作息時，會想一次把所有不順都改掉。先挑最影響生活的一項處理，其他維持現狀也可以，別讓改善變成新的壓力。", "宜": "整理一處生活空間，讓事情更好安排", "忌": "別把外界壓力帶回家，減少反覆確認", "幸運色": "珍珠白", "幸運數字": "9", "幸運物": "相片吊飾", "事業星等": "3", "事業": "臨時任務已有新訊號，調整優先順序再接手，能把工作維持在軌道。", "財富星等": "3", "財富": "關於儲蓄目標，把金額拆成固定比例，整體狀況能保持穩定。", "人際星等": "2", "人際": "鄰里往來有了新的進度；避免答應過多小事，會讓界線變得清楚。", "愛情星等": "3", "愛情": "共同興趣需要回應；找到兩人都享受的活動，關係能照原有方向前進。", "月亮標題": "替自己留個角落，別用逞強換取別人安心", "月亮小字": "家中氣氛正在提醒你，有些答案只能慢慢長出來。把別人的情緒還回去，你能更清楚地作出回應。", "語錄": "生活問題分開修，已經夠好就先停手", "作者": "處女座", "img": "a/b/z_0105.jpg"}]};
+const BN={xn:'煦暖曆',gh:'幹話曆',em:'以馬內曆',tr:'旅行機票日曆',fl:'鮮花圖鑑日曆',ar:'牡羊座',ge:'雙子座',sc:'天蠍座',vi:'處女座'};
+const ZD=['ar','ge','sc','vi'];
+const TODAY=4; // 示範的「今天」＝2027/1/5
+let book='xn',calDay=TODAY;
+const dlabel=r=>(+r['日期'].slice(5,7))+'/'+(+r['日期'].slice(8));
+function qOf(k,r){const t=k==='tr'?r['標語']:r['語錄'];const by=k==='gh'?'幹話曆':k==='tr'?r['國家']+'｜'+r['景點']:k==='fl'?r['花名']+'・'+r['花語']:ZD.includes(k)?r['星座']:r['作者'];
+  const photo=['xn','em','tr'].includes(k)||ZD.includes(k);return {id:k+r['日期'].slice(5).replace('/',''),t:[t],by,d:dlabel(r),img:photo?r.img:null,book:k}}
+let Q=[];function buildQ(){Q=BK[book].slice(0,TODAY+1).map(r=>qOf(book,r)).reverse();Q[0].d+=' 今天'}
+buildQ();
+const INKS={暖:'#8B2E3E',讚:'#3E5C8A',哈:'#C96D45'};
+// 手帳橡皮章：三種章框
+const SF={暖:'nuan',讚:'zan',哈:'ha'};
+// 手帳印章（Grok 生成、去背）；ink 傳 '#FBF4EA' 用米白印泥版，傳 'grey' 是沒蓋過的灰章
+function stamp(ch,ink){return `<img class="stp${ink==='grey'?' grey':''}" src="${stampURI(ch,ink)}" alt="${ch}" draggable="false">`}
+function scallop(){let d='';for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=42;const x=50+r*Math.cos(a),y=50+r*Math.sin(a);if(!i)d+=`M${x} ${y}`;else{const m=(i-.5)/12*Math.PI*2;d+=` Q${50+50*Math.cos(m)} ${50+50*Math.sin(m)} ${x} ${y}`}}return d+'Z'}
+const stampURI=(ch,ink)=>`a/st/${SF[ch]}${ink==='#FBF4EA'?'_w':''}.webp`;
+
+// 示意資料（照 WeLink 範例：照片＋白底字塊、素色字卡）
+const N=s=>({st:{暖:0,讚:0,哈:0},imp:[],ink:[],stk:[],font:'serif',size:'m',color:'k',...s});
+let stories=[
+ N({id:1,who:'fen',bg:{p:'a/sun.jpg'},text:'今天的光\n很好看',tx:70,ty:66,time:'18:42',left:22,seen:false,st:{暖:2,讚:1,哈:0}}),
+ N({id:2,who:'zhe',bg:{p:'a/cafe.jpg'},text:'巷口新開的\n小店',tx:70,ty:66,time:'15:20',left:18,seen:false,st:{暖:0,讚:3,哈:1}}),
+ N({id:3,who:'an',bg:{p:Q[0].img},quote:Q[0],note:'給今天的自己',time:'12:05',left:15,seen:false,st:{暖:4,讚:0,哈:0}}),
+ N({id:4,who:'ma',bg:{c:'paper'},text:'下雨了\n記得帶傘',time:'08:10',left:8,seen:true,st:{暖:1,讚:0,哈:0}})];
+let mine=[];
+const CSEED={
+ xn:[['fen','今天好需要這句'],['zhe','認清真相了，但還在努力熱愛中',[['ma','慢慢來，日子會越過越好']]],['ma','小寒了，出門多穿一件'],['an','截圖存起來了']],
+ gh:[['fen','這根本在說我'],['zhe','第二天？我第一天晚上就放棄了'],['an','笑到同事在看我']],
+ em:[['ma','今天的經文好安慰'],['fen','阿們，收藏了']],
+ tr:[['zhe','好想去這裡'],['fen','明年一起去？'],['an','先存起來當桌布']],
+ fl:[['ma','這花好漂亮'],['fen','今天的花語好溫柔']],
+ zd:[['fen','準到有點可怕'],['an','幸運色今天剛好穿到']]};
+let comments=[];
+function seedC(){const S=CSEED[ZD.includes(book)?'zd':book];comments=S.map((c,i)=>({who:c[0],t:c[1],time:['2 小時','1 小時','40 分','10 分'][i],lk:[3,5,2,1][i],me:false,rep:(c[2]||[]).map(r=>({who:r[0],t:r[1]}))}))}
+seedC();
+let favs=['xn0101'];
+// 收件匣裡 24 小時以前的（舊版「回憶」）
+const pastR=[N({who:'zhe',bg:{c:'paper'},text:'今夜月色\n真美',time:'昨天 22:30',seen:true}),
+ N({who:'ma',bg:{p:Q[1].img},quote:Q[1],time:'昨天 21:10',seen:true}),
+ N({who:'fen',bg:{p:'a/cafe.jpg'},text:'午餐吃這家',tx:32,ty:68,time:'昨天 12:40',seen:true}),
+ N({who:'an',bg:{c:'paper'},text:'考完了！',color:'gr',font:'sans',time:'1/3 20:05',seen:true}),
+ N({who:'fen',bg:{p:'a/sun.jpg'},text:'下班的天空',tx:66,ty:34,time:'1/3 18:30',seen:true}),
+ N({who:'ma',bg:{c:'paper'},text:'慢慢來\n也沒關係',time:'1/3 08:00',seen:true})];
+const myPast=[N({who:'me',bg:{c:'paper'},text:'今天也\n辛苦了',color:'r',time:'1/3 21:00',toL:'全部朋友',seenBy:['小芬','媽媽','阿哲'],st:{暖:3,讚:1,哈:0}})];
+
+// 頁面元件
+function inkSVG(ink,anim){
+  if(!ink||!ink.length)return'';
+  let t=0;
+  return `<svg class="ink" viewBox="0 0 100 100" preserveAspectRatio="none">${ink.map(s=>{
+    const d='M'+s.p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+    const B={pencil:{w:.7,o:.9,f:'url(#grain)'},pen:{w:1,o:1,f:''},chalk:{w:2.2,o:.95,f:'url(#chalk)'},hi:{w:4.5,o:.42,f:'',cap:'butt'}}[s.b];
+    const dur=Math.min(1.2,.25+s.p.length*.012);
+    const st=anim?`style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw ${dur}s ${t}s linear forwards"`:'';t+=dur*.9;
+    return `<path d="${d}" pathLength="1" ${st} fill="none" stroke="${s.c}" stroke-width="${B.w}" stroke-opacity="${B.o}" stroke-linecap="${B.cap||'round'}" stroke-linejoin="round" ${B.f?`filter="${B.f}"`:''}/>`}).join('')}</svg>`;
+}
+// 字的顏色（照 WeLink 九色＋特殊色彩）
+const TC={k:'#1F1F1F',g:'#7A7A72',r:'#D64541',o:'#E8833A',y:'#D4A017',gr:'#3A9A5F',t:'#2A8F99',b:'#3A6FC6',p:'#8A55CC'};
+const TCN={k:'黑',g:'灰',r:'紅',o:'橘',y:'黃',gr:'綠',t:'青',b:'藍',p:'紫'};
+const TG={rb:'linear-gradient(115deg,#ef5d8f,#f6a04d 30%,#7cc576 55%,#46a8e0 78%,#8b6bd8)',gd:'linear-gradient(115deg,#a87a22,#f1d07a 45%,#b5852a 70%,#e6c26a)',pc:'linear-gradient(115deg,#ff7a7a,#ffb38a)',bv:'linear-gradient(115deg,#2c7be5,#7b4fd8)'};
+const TGN={rb:'彩虹',gd:'燙金',pc:'蜜桃',bv:'星夜'};
+function txStyle(s){const c=s.color||'k';return TG[c]?`background-image:${TG[c]};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent`:`color:${TC[c]||c}`}
+function page(s,o={}){
+  const photo=s.bg&&s.bg.p, cls=(photo?'photo':'c-'+((s.bg&&s.bg.c)||'paper'))+(o.sq?' sq':'');
+  const who=o.who&&s.who?`<div class="who"><span class="av${o.nw?' nw':''}">${F[s.who].a}</span><b>${s.who==='me'?'你的限動':esc(F[s.who].n)}</b>${s.time?`<small>${esc(s.time)}</small>`:''}</div>`:'';
+  let body='';
+  if(s.quote){const q=s.quote;
+    body=`<div class="qw"><div class="qc"><div class="qh"><i></i>${esc(BN[q.book]||'煦暖曆')}・${esc(String(q.d).replace(' 今天',''))}</div><div class="qt fit">${q.t.map(esc).join('<br>')}</div><div class="qb">${esc(q.by)}</div></div>${s.note?`<div class="note">${esc(s.note)}</div>`:''}</div>`}
+  else if(s.text||o.edit){
+    const pos=photo?` style="left:${s.tx??70}%;top:${s.ty??66}%"`:'';
+    body=`<div class="msg fit f-${s.font||'serif'} z-${s.size||'m'}${photo?' at':''}"${pos}><span class="pl"><span class="tx"${o.edit?' data-ed data-ph="輸入文字"':''} style="${txStyle(s)}">${esc(s.text||'')}</span></span></div>`}
+  const lightBg=!photo&&['shoal','paper'].includes((s.bg&&s.bg.c)||'paper');
+  return `<div class="pg ${cls}">${photo?`<div class="bgimg" style="background-image:url('${esc(s.bg.p)}')"></div>`:''}<div class="lay">${body}${inkSVG(s.ink,o.anim)}
+   ${(s.stk||[]).map((k,i)=>`<div class="stk${o.sel&&i===selStk?' sel':''}" data-i="${i}" style="left:${k.x}%;top:${k.y}%;width:${k.w}cqw;transform:translate(-50%,-50%) rotate(${k.r}deg)"><img src="${k.src}" alt=""></div>`).join('')}
+   ${(s.imp||[]).map(m=>`<img class="imp${m.fresh?' press':''}" src="${stampURI(m.ch,lightBg?null:'#FBF4EA')}" style="left:${m.x}%;top:${m.y}%;--r:${m.r}deg" alt="">`).join('')}</div>${who}</div>`;
+}
+// 九本日曆各自的版面
+function calPage(k,r,o={}){
+  const imps=((o.imp)||[]).map(m=>`<img class="imp${m.fresh?' press':''}" src="${stampURI(m.ch,(k==='gh'||k==='tr'||k==='fl')?null:'#FBF4EA')}" style="left:${m.x}%;top:${m.y}%;--r:${m.r}deg;position:absolute;width:22cqw;transform:translate(-50%,-50%) rotate(${m.r}deg);z-index:5;opacity:.95" alt="">`).join('');
+  const E=x=>esc(x||''),fest=r['節日節氣']?'・'+E(r['節日節氣']):'';
+  let h='';
+  if(k==='xn'||k==='em'){
+    const mid=`${E(r['星期'])}<br>${E(r['農曆'])}${fest}`;
+    h=`<div class="bp ${k}"><div class="im" style="background-image:url('${r.img}')"></div><div class="shd"></div>
+     <div class="hd"><span>${E(r['月'])}</span><span class="mid">${mid}</span><span>${E(r['今年剩餘天數'])}</span></div><div class="dt">${E(r['日'])}</div>
+     <div class="col">${k==='em'&&r['經文']?`<div class="vs">${E(r['經文'])}　${E(r['經文出處'])}</div>`:`<div class="tt">${E(r['標題'])}</div>`}<div class="qt fit">${E(r['語錄'])}</div><div class="au">${E(r['作者'])}${k==='em'&&r['書名']?'　'+E(r['書名']):''}</div></div>${imps}</div>`;
+  }else if(k==='gh'){
+    h=`<div class="bp gh"><div class="gm">${E(r['Month']).toUpperCase()}. ${+r['日']}</div><div class="gs">${E(r['星期'])}${fest}</div><div class="gq fit">${E(r['語錄'])}</div><img src="${r.img}" alt="幹話小人">${imps}</div>`;
+  }else if(k==='tr'){
+    const plane='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+    h=`<div class="bp tr"><div class="ph" style="background-image:url('${r.img}')"><i>BOARDING PASS</i><b>${E(r['國家'])}｜${E(r['景點'])}</b></div><div class="perf"></div>
+     <div class="ft"><div class="rw"><div><small>FROM</small><strong>${E(r['月'])}</strong></div>${plane}<div style="text-align:right"><small>TO・${E(r['星期'])}</small><strong>${E(r['日'])}</strong></div></div>
+     <div class="sl fit">${E(r['標語'])}</div><div class="mt">${E(r['座標'])}・${E(r['時區'])}・${E(r['海拔'])}</div></div>${imps}</div>`;
+  }else if(k==='fl'){
+    h=`<div class="bp fl"><div class="fd">${E(r['月'])}<b>${E(r['日'])}</b>${E(r['星期'])}${fest}</div><div class="fc"><img src="${r.img}" alt="${E(r['花名'])}"></div><div class="fy">花語｜${E(r['花語'])}</div>
+     <div class="fb"><div class="fn">${E(r['花名'])}<i>${E(r['學名'])}</i></div><div class="fq fit">${E(r['語錄'])}</div></div>${imps}</div>`;
+  }else{
+    const br=t=>E(t||'').replace(/，/g,'<br>');const sr=n=>'★'.repeat(+n||0)+'☆'.repeat(5-(+n||0));
+    h=`<div class="bp zd"><div class="im" style="background-image:url('${r.img}')"></div>
+     <div class="zt3"><span>${E(r['月'])}</span><span>${E(r['星期'])}${r['節日節氣']?'<br>'+E(r['節日節氣']):''}</span><span>${E(r['今年剩餘天數'])}</span></div>
+     <div class="zd1">${E(r['日'])}</div><div class="zq">${br(r['今日主題'])}</div><div class="zhr"></div>
+     <div class="zs"><span>事業<i>${sr(r['事業星等'])}</i></span><span>財富<i>${sr(r['財富星等'])}</i></span><span>人際<i>${sr(r['人際星等'])}</i></span><span>愛情<i>${sr(r['愛情星等'])}</i></span></div>
+     <div class="zk">${E(r['幸運色'])}　・　${E(r['幸運數字'])}　・　${E(r['幸運物'])}</div>
+     <img class="moon" src="a/b/moon.png" alt=""><div class="zm">${br(r['月亮標題'])}<small>${E(r['星座'])}</small></div>${imps}</div>`;
+  }
+  return h;
+}
+// 放不下先縮字（照小工具規範），縮到底才截
+function fitAll(){$$('.fit').forEach(el=>{if(!el.offsetParent||el.dataset.fitted===el.textContent)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const min=Math.max(8,fs*.5);let n=0;while(el.scrollHeight>el.clientHeight+1&&fs>min&&n++<24){fs*=.93;el.style.fontSize=fs+'px'}el.classList.toggle('cut',el.scrollHeight>el.clientHeight+1);el.dataset.fitted=el.textContent})}
+const st=document.createElement('style');st.textContent='@keyframes draw{to{stroke-dashoffset:0}}';document.head.append(st);
+
+// 導覽
+let cur='home';
+const appViews=['story','cal','me','inbox'];
+function go(v){
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id===v));cur=v;
+  const light=v==='home'||v==='viewer';$('#sbar').classList.toggle('light',light);$('#hb').classList.toggle('light',light);
+  $('#tabs').style.display=appViews.includes(v)?'flex':'none';
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===(v==='inbox'?'story':v)));
+  closeSheet();$('#goHome').setAttribute('aria-disabled',v==='home');
+  ({home:renderHome,story:renderStory,viewer:renderViewer,cal:renderCal,compose:renderCompose,preview:renderPreview,inbox:renderInbox,me:renderMe}[v]||(()=>{}))();
+  const sc=$('#'+v+' .scroll');if(sc)sc.scrollTop=0;requestAnimationFrame(fitAll);
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+$('#homehit').onclick=()=>go('home');
+$('#goHome').onclick=()=>{if(cur!=='home')go('home')};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
+function banner(t){const b=$('#banner');$('#bnT').textContent=t;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2600)}
+function openSheet(t,html,ico){$('#shT').textContent=t;$('#shB').innerHTML=html;$('#sheet').classList.toggle('ico',!!ico);$('#sheet').classList.add('on');$('#scrim').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeSheet;$('#shX').onclick=closeSheet;
+
+// 任務清單
+const TASKS=[['w','從桌面點朋友的小工具','打開那則限動'],['st','在限動上蓋一個章','暖、讚、哈，會蓋在頁面上'],['rp','私下回她','只有發的人看得到'],['in','打開收件匣','收到的、寄出的都在這裡'],['cm','在今天的語錄留言','泡泡在頁面下方，點開是完整留言'],['q','用今天的語錄發限動','換成自己的照片、加一句話'],['mk','做一張去背貼紙','點咖啡杯，剪下來貼上去'],['hand','手寫一句','鉛筆、鋼筆、粉筆、螢光筆'],['send','送出，看朋友桌面的樣子','小、中、大三種尺寸'],['addw','把限動加到桌面','選要顯示哪位朋友'],['bk','換一本日曆看看','九本手機版日曆 1/1–1/5 真實內頁']];
+const done=new Set();
+function mark(k){done.add(k);renderTasks()}
+function renderTasks(){$('#tasks').innerHTML=TASKS.map((t,i)=>`<li class="${done.has(t[0])?'done':''}"><button data-t="${t[0]}"><b>${i+1}</b><span>${t[1]}<small>${t[2]}</small></span></button></li>`).join('')}
+$('#tasks').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
+  if(k==='w')go('home');
+  else if(k==='st'||k==='rp')openViewer(stories,firstUnseen(),'story');
+  else if(k==='in')go('inbox');
+  else if(k==='cm')go('cal');
+  else if(k==='q')useQuote(Q[0]);
+  else if(k==='mk'){resetDraft();mode='stk';go('compose');openMaker()}
+  else if(k==='hand'){resetDraft();mode='hand';go('compose')}
+  else if(k==='send'){resetDraft();go('compose')}
+  else if(k==='addw'){go('story');openAddW()}
+  else if(k==='bk')go('me')};
+
+// 今日語錄的留言：直接放人和他說的話
+function cmRows(n){const L=comments.slice(-n).reverse();return `<div class="cms"><div class="cmh">今日語錄・${comments.length} 人留言</div>${L.map(c=>`<div class="cmr"><span class="ring">${F[c.who].a}</span><span><b>${F[c.who].n}</b>${esc(c.t)}</span></div>`).join('')}</div>`}
+// 桌面小工具（照 WeLink：小＝名字膠囊、中＝右側名字時間、大＝下方名字時間）
+const FR=['fen','zhe','ma','an'];
+const nm=s=>F[s.who].n;
+const wIn={
+ s:s=>page(s,{sq:true})+`<span class="wname">${esc(nm(s))}</span>`,
+ m:s=>page(s,{sq:true})+`<div class="wside"><b>${esc(nm(s))}</b><small>${esc(s.time)}</small><span class="wbrand"><i></i>煦暖曆</span></div>`,
+ l:s=>page(s,{sq:true})+`<div class="wbar"><b>${esc(nm(s))}</b><small>${esc(s.time)}</small></div>`};
+const wHTML=(z,s)=>`<div class="w w-${z}">${wIn[z](s)}</div>`;
+let wFilter='';
+function unseen(){return stories.filter(s=>!s.seen)}
+function wStory(f=wFilter){if(f)return stories.find(x=>x.who===f)||pastR.find(x=>x.who===f);return unseen()[0]||stories[0]}
+function renderHome(){
+  const s=wStory();
+  $('#wFriend').innerHTML=wIn.s(s);$('#wMed').innerHTML=wIn.m(s);
+  $('#wCal').innerHTML=calPage(book,BK[book][TODAY]);
+  const n=unseen().length;$('#badge').textContent=n;$('#badge').style.display=n?'':'none';
+}
+function openWidget(){const s=wStory(),i=stories.indexOf(s);mark('w');if(i<0)openViewer([s],0,'story');else openViewer(stories,i,'story')}
+$('#wFriend').onclick=openWidget;$('#wMed').onclick=openWidget;
+$('#wCal').onclick=()=>go('cal');$('#appIcon').onclick=()=>go('story');
+
+// 限動首頁（照 WeLink 首頁：最新＋朋友頭像列、大卡、發限動／回覆、加到桌面）
+let sel='new';
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></svg>';
+function latest(k){return k==='new'?stories[0]:(stories.find(x=>x.who===k)||pastR.find(x=>x.who===k))}
+function renderStory(){
+  const s=latest(sel);s.seen=true;
+  $('#frow').innerHTML=`<button class="fr${sel==='new'?' on':''}" data-fr="new"><i class="nw"></i>最新</button>`+
+    FR.map(k=>`<button class="fr${sel===k?' on':''}" data-fr="${k}"><i>${F[k].a}${stories.some(x=>x.who===k&&!x.seen)?'<em></em>':''}</i>${F[k].n}</button>`).join('')+
+    `<button class="fr" id="invBtn"><i class="inv">+</i>邀請</button>`;
+  $('#hcard').innerHTML=page(s,{sq:true});
+  $('#hcap').textContent=`${nm(s)}・${s.time}`;
+  $('#hbtn').innerHTML=PEN+(sel==='new'?'發限動':'回覆');
+  const n=unseen().length;$('#inBadge').textContent=n;$('#inBadge').hidden=!n;
+  requestAnimationFrame(fitAll);
+}
+$('#frow').onclick=e=>{const b=e.target.closest('[data-fr]');if(b){sel=b.dataset.fr;renderStory();return}if(e.target.closest('#invBtn'))openFriends()};
+$('#hcard').onclick=()=>{const s=latest(sel),L=sel==='new'?stories:[...stories,...pastR].filter(x=>x.who===sel);openViewer(L,Math.max(0,L.indexOf(s)),'story')};
+$('#hbtn').onclick=()=>{resetDraft();if(sel!=='new')to=[sel];go('compose');if(sel!=='new')toast(`這則只會送給${F[sel].n}`)};
+$('#inboxBtn').onclick=()=>go('inbox');$('#friendsBtn').onclick=()=>openFriends();$('#addW').onclick=()=>openAddW();
+
+// 加入小工具（照 WeLink 小工具選單：小中大、選要顯示哪位朋友）
+let wgZ='s',wgWho='';
+function openAddW(){wgWho=wFilter;
+  openSheet('煦暖曆',`<div class="wg"><h3>桌面限動</h3><p>朋友發的限動，直接出現在桌面上。</p><div class="wgv" id="wgv"></div><div class="dots" id="wgDots">${[['s','小'],['m','中'],['l','大']].map(z=>`<button data-wz="${z[0]}" aria-label="${z[1]}尺寸"><i></i></button>`).join('')}</div><label class="wgsel"><span>顯示</span><select id="wgWho"><option value="">最新一則（所有朋友）</option>${FR.map(k=>`<option value="${k}"${wgWho===k?' selected':''}>${F[k].n}</option>`).join('')}</select></label><button class="btn ios" id="wgAdd"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 7.5v9M7.5 12h9" stroke="#0A84FF" stroke-width="2.4" stroke-linecap="round"/></svg>加入小工具</button></div>`,true);drawWg()}
+function drawWg(){const v=$('#wgv');if(!v)return;v.className='wgv '+wgZ;v.innerHTML=wHTML(wgZ,wStory(wgWho));$$('#wgDots button').forEach(b=>b.classList.toggle('on',b.dataset.wz===wgZ));requestAnimationFrame(fitAll)}
+// 好友
+const FINV={fen:'你邀請的・還能再邀 1 位',zhe:'你邀請的・還能再邀 2 位',ma:'你邀請的・還能再邀 2 位',an:'小芬邀請的'};
+function openFriends(){openSheet('好友',`<div>${FR.map(k=>`<div class="frw"><span class="a">${F[k].a}</span><div><b>${F[k].n}</b><small>${FINV[k]}</small></div><button class="chip" data-rm="${k}">移除</button></div>`).join('')}</div><div class="card" style="margin-top:14px"><h4>邀請朋友　3 / 5</h4><p>你可以邀 5 位；每位朋友能再邀 2 位，朋友的朋友不能再邀。一本最多 16 人。移除後名額 7 天後才能再用。</p><button class="btn" id="copyInv2" style="margin-top:12px">複製邀請連結</button></div>`)}
+$('#shB').addEventListener('click',async e=>{
+  const z=e.target.closest('[data-wz]');if(z){wgZ=z.dataset.wz;drawWg();return}
+  if(e.target.closest('#wgAdd')){wFilter=wgWho;closeSheet();mark('addw');go('home');toast(wFilter?`桌面會顯示${F[wFilter].n}的限動`:'桌面會顯示最新一則限動');return}
+  const rm=e.target.closest('[data-rm]');if(rm){toast(`示意：移除${F[rm.dataset.rm].n}後，名額 7 天後才能再用`);return}
+  if(e.target.closest('#copyInv2')){try{await navigator.clipboard.writeText('https://xunuanli.example/invite/sample')}catch(_){}toast('邀請連結已複製（示意）');return}
+  const pp=e.target.closest('[data-pp]');if(pp){draft.photo=pp.dataset.pp;draft.bg={p:draft.photo};closeSheet();renderCompose()}
+});
+$('#shB').addEventListener('change',e=>{
+  if(e.target.id==='wgWho'){wgWho=e.target.value;drawWg()}
+  if(e.target.id==='upPh'&&e.target.files[0]){draft.photo=URL.createObjectURL(e.target.files[0]);draft.bg={p:draft.photo};closeSheet();renderCompose()}
+});
+
+// 收件匣（照 WeLink：收到的／寄出的，兩欄方卡＋名字時間）
+let inTab='r';
+const rcvAll=()=>[...stories,...pastR], sentAll=()=>[...mine,...myPast];
+function renderInbox(){
+  $$('#inTabs [data-in]').forEach(b=>b.classList.toggle('on',b.dataset.in===inTab));
+  const L=inTab==='r'?rcvAll():sentAll();
+  $('#igrid').innerHTML=L.map((x,i)=>`<button class="ib" data-ii="${i}" aria-label="看這則限動"><div class="cv">${page(x,{sq:true})}</div><b>${inTab==='r'&&!x.seen?'<i></i>':''}${esc(inTab==='r'?nm(x):'給'+(x.toL||'全部朋友'))}</b><small>${esc(x.time)}</small></button>`).join('')||'<p class="legend" style="grid-column:1/-1;text-align:center">還沒有發過限動</p>';
+  mark('in');requestAnimationFrame(fitAll);
+}
+$('#inTabs').onclick=e=>{const b=e.target.closest('[data-in]');if(b){inTab=b.dataset.in;renderInbox()}};
+$('#igrid').onclick=e=>{const b=e.target.closest('[data-ii]');if(b)openViewer(inTab==='r'?rcvAll():sentAll(),+b.dataset.ii,'inbox')};
+
+// 看限動（全螢幕，像 IG；從首頁大卡、收件匣、桌面小工具點進來）
+let vL=[],si=0,vFrom='story';
+function openViewer(L,i,from){vL=L;si=i;vFrom=from||'story';go('viewer')}
+function firstUnseen(){const i=stories.findIndex(x=>!x.seen);return i<0?0:i}
+function renderViewer(){
+  if(!vL.length){go('story');return}
+  si=Math.max(0,Math.min(si,vL.length-1));const s=vL[si],me=s.who==='me';
+  $('#vprog').innerHTML=vL.map((x,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+  $('#vpg').innerHTML=page(s,{anim:true});
+  s.imp.forEach(m=>m.fresh=false);
+  if(!me&&!s.seen)s.seen=true;
+  $('#vAv').textContent=F[s.who].a;$('#vName').textContent=me?'你的限動':F[s.who].n;$('#vTime').textContent=s.left?`${s.time}・還剩 ${s.left} 小時`:s.time;
+  $('#vadd').hidden=!(s.quote&&!me);
+  $('#vbar').innerHTML=me?`<div class="vown"><b>${s.seenBy&&s.seenBy.length?s.seenBy.join('、')+' 看過':'還沒有人看'}</b><span>${['暖','讚','哈'].map(c=>c+' '+s.st[c]).join('　')}</span><small>${s.toL&&s.toL!=='全部朋友'?'只有'+esc(s.toL)+'看得到':'朋友的桌面已經換成你這則限動'}</small></div>`
+    :`<div class="vin"><input id="rin" placeholder="私下回${F[s.who].n}…" maxlength="40" aria-label="私下回${F[s.who].n}"><button id="rsend">傳送</button></div><div class="vsts">${['暖','讚','哈'].map(c=>`<button data-stamp="${c}" aria-label="蓋${c}">${stamp(c,'#FBF4EA')}</button>`).join('')}</div>`;
+  requestAnimationFrame(fitAll);
+}
+$('#prevS').onclick=()=>{if(si>0){si--;renderViewer()}};
+$('#nextS').onclick=()=>{if(si<vL.length-1){si++;renderViewer()}else{go(vFrom);toast(unseen().length?'看完了':'都看完了，桌面會回到今天的日曆')}};
+$('#vClose').onclick=()=>go(vFrom);
+$('#vadd').onclick=()=>{const s=vL[si];if(s&&s.quote)useQuote(s.quote)};
+function sendReply(){const i=$('#rin'),s=vL[si];if(!i||!i.value.trim())return;i.value='';i.parentNode.classList.remove('typing');i.blur();mark('rp');toast(`已私下傳給${F[s.who].n}，只有${F[s.who].n}看得到`)}
+$('#vbar').addEventListener('input',e=>{if(e.target.id==='rin')e.target.parentNode.classList.toggle('typing',!!e.target.value.trim())});
+$('#vbar').addEventListener('keydown',e=>{if(e.target.id==='rin'&&e.key==='Enter')sendReply()});
+$('#vbar').addEventListener('click',e=>{
+  const s=vL[si];
+  const b=e.target.closest('[data-stamp]');
+  if(b){const ch=b.dataset.stamp;s.st[ch]++;
+    s.imp.push({ch,x:22+Math.random()*56,y:62+Math.random()*12,r:Math.round(Math.random()*36-18),fresh:true});
+    $('#vpg').innerHTML=page(s);s.imp.forEach(m=>m.fresh=false);requestAnimationFrame(fitAll);
+    b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');mark('st');toast(`你在${F[s.who].n}的限動蓋了「${ch}」`);return}
+  if(e.target.closest('#rsend'))sendReply();
+});
+
+// 日曆
+let cbI=0;
+function drawCalPg(){$('#todayPg').innerHTML=calPage(book,BK[book][calDay],{imp:calDay===TODAY?calImp:[]});calImp.forEach(m=>m.fresh=false);requestAnimationFrame(fitAll)}
+function renderCal(){
+  const live=calDay===TODAY;
+  $('#calT').textContent=`${BN[book]}・${dlabel(BK[book][calDay])}`;
+  $('#days').innerHTML=BK[book].map((r,i)=>`<button class="chip${i===calDay?' on':''}" data-day="${i}" ${i>TODAY?'disabled':''}>${dlabel(r)}${i===TODAY?' 今天':''}</button>`).join('');
+  drawCalPg();
+  $('#calLive').style.display=live?'':'none';
+  $('#calNote').textContent=live?'留言整個好友圈都看得到，明天收進回憶；限動不會被留言蓋住':'過去的頁面：留言已經收進回憶，這句還是可以拿來發限動';
+  $('#cav').innerHTML=[...new Set(comments.map(c=>c.who))].slice(-3).map(w=>`<span class="ring">${F[w].a}</span>`).join('');
+  $('#cnum').textContent=`${comments.length} 則`;
+  cbI=comments.length-1;showCB();
+  const qid=qOf(book,BK[book][calDay]).id;$('#favBtn').textContent=favs.includes(qid)?'♥ 已收藏':'♡ 收藏這句';
+  $$('#cal .mst').forEach(b=>b.innerHTML=stamp(b.dataset.cst));
+}
+function showCB(){const c=comments[cbI];if(!c)return;const b=$('#cb');b.style.opacity=0;setTimeout(()=>{b.innerHTML=`<b>${F[c.who].n}</b>　${esc(c.t)}`;b.style.opacity=1},200)}
+setInterval(()=>{if(cur==='cal'&&!$('#sheet').classList.contains('on')){cbI=(cbI+1)%comments.length;showCB()}},3200);
+let calImp=[];
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-cst]');if(!b)return;
+  calImp.push({ch:b.dataset.cst,x:22+Math.random()*56,y:76+Math.random()*8,r:Math.round(Math.random()*30-15),fresh:true});
+  drawCalPg();toast(`蓋了「${b.dataset.cst}」，大家都看得到`)});
+$('#favBtn').onclick=()=>{const id=qOf(book,BK[book][calDay]).id;if(favs.includes(id))favs=favs.filter(x=>x!==id);else{favs.push(id);toast('收進「我的」收藏的語錄')}renderCal()};
+$('#days').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;calDay=+b.dataset.day;renderCal()};
+const BACK={xn:['標題','出處'],em:['標題','經文','經文出處','書名'],gh:['節日節氣'],tr:['英文標題','景點介紹','旅遊提醒','座標','時區','海拔','氣候'],fl:['學名','花語','花期與產地','花卉簡史'],zd:['今日運勢','宜','忌','事業','財富','人際','愛情','月亮標題','月亮小字']};
+$('#backBtn').onclick=()=>{const r=BK[book][calDay];const ks=BACK[ZD.includes(book)?'zd':book];
+  openSheet(`${BN[book]}・${dlabel(r)} 背面`,`<div class="back"><dl>${ks.filter(k=>r[k]).map(k=>`<dt>${esc(k)}</dt><dd>${esc(r[k])}${r[k+'星等']?'　'+'★'.repeat(+r[k+'星等']):''}</dd>`).join('')}<dt>農曆</dt><dd>${esc(r['農曆'])}</dd><dt>今年剩</dt><dd>${esc(r['今年剩餘天數'])} 天</dd></dl></div><p class="legend">實體版背面／小工具大尺寸才放得下的內容</p>`)};
+function cmList(){return comments.map((c,i)=>`<div class="cm"><span class="ring">${F[c.who].a}</span><div class="t"><b>${F[c.who].n}</b><p>${esc(c.t)}</p><small>${c.time}<button data-rp="${i}">回覆</button></small>${c.rep.map(r=>`<div class="rep"><b>${F[r.who].n}</b>　${esc(r.t)}</div>`).join('')}</div><button class="lk${c.me?' on':''}" data-lk="${i}" aria-label="蓋暖">${stamp('暖',c.me?null:'grey')}${c.lk}</button></div>`).join('')+
+ `<div class="cin" style="margin-top:14px"><span class="iw"><input id="cmin" placeholder="對今天的語錄說點什麼…" maxlength="40"><button class="snd" id="cmsend" aria-label="送出留言"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></span></div>`}
+function openComments(){openSheet(`今日語錄・${comments.length} 則留言`,cmList());mark('cm')}
+$('#cbub').onclick=openComments;
+$('#cinp').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){comments.push({who:'me',t:e.target.value.trim(),time:'剛剛',lk:0,me:false,rep:[]});e.target.value='';renderCal();openComments()}});
+$('#cinp').addEventListener('input',e=>$('#csend').classList.toggle('on',!!e.target.value.trim()));
+$('#csend').onclick=()=>{const i=$('#cinp');if(!i.value.trim())return;comments.push({who:'me',t:i.value.trim(),time:'剛剛',lk:0,me:false,rep:[]});i.value='';$('#csend').classList.remove('on');renderCal();openComments()};
+$('#shB').addEventListener('input',e=>{if(e.target.id==='cmin')$('#cmsend').classList.toggle('on',!!e.target.value.trim())});
+$('#shB').addEventListener('keydown',e=>{if(e.target.id==='cmin'&&e.key==='Enter')$('#cmsend').click()});
+let replyTo=null;
+$('#shB').addEventListener('click',e=>{
+  const lk=e.target.closest('[data-lk]');if(lk){const c=comments[lk.dataset.lk];c.me=!c.me;c.lk+=c.me?1:-1;$('#shB').innerHTML=cmList();return}
+  const rp=e.target.closest('[data-rp]');if(rp){replyTo=+rp.dataset.rp;const i=$('#cmin');i.placeholder=`回覆${F[comments[replyTo].who].n}…`;i.focus();return}
+  if(e.target.closest('#cmsend')){const v=$('#cmin').value.trim();if(!v)return;
+    if(replyTo!=null)comments[replyTo].rep.push({who:'me',t:v});else comments.push({who:'me',t:v,time:'剛剛',lk:0,me:false,rep:[]});
+    replyTo=null;$('#shT').textContent=`今日語錄・${comments.length} 則留言`;$('#shB').innerHTML=cmList();renderCal();}
+});
+$('#useToday').onclick=()=>useQuote(qOf(book,BK[book][calDay]));
+function useQuote(q){resetDraft();draft.quote=q;draft.bg=q.img?{p:q.img}:{c:'paper'};mode='quote';mark('q');go('compose')}
+
+// 發限動（照 WeLink 寫訊息：上方切換方式、方形卡片直接打字、下方選字體大小顏色）
+let draft,mode='text',selStk=-1,brush={b:'pen',c:'#1F1F1F'},to='all';
+const MAXT=120;
+function resetDraft(){draft={bg:{c:'paper'},text:'',font:'serif',size:'m',color:'k',tx:70,ty:66,photo:'a/cafe.jpg',quote:null,note:'',ink:[],stk:[]};mode='text';selStk=-1;to='all';brush.c='#1F1F1F'}
+resetDraft();
+let myStickers=[];
+const MODES=[['text','打字'],['photo','照片'],['quote','語錄'],['hand','手寫'],['stk','貼紙']];
+const PHOTOS=[['a/cafe.jpg','咖啡'],['a/sun.jpg','夕陽'],['a/set.jpg','日曆']];
+function miniURI(c,n){return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 100"><rect x="2" y="2" width="78" height="96" rx="7" fill="#fff" stroke="#e6dccf"/><path d="M2 9a7 7 0 0 1 7-7h64a7 7 0 0 1 7 7v15H2z" fill="${CHEX[c]}"/><text x="41" y="70" text-anchor="middle" font-family="Bodoni Moda,serif" font-size="34" fill="#2B211D">${n}</text></svg>`)}
+const OFFICIAL=[['bay','04'],['wist','25'],['ember','31'],['shoal','01'],['linen','14'],['dusk','12']];
+const ICT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>',ICI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/></svg>';
+const edOn=()=>mode==='text'||mode==='photo';
+function cardHTML(){return page({...draft,who:'me',time:'現在',left:24},{sq:true,edit:edOn(),sel:true})}
+function renderCompose(){
+  $('#cpg').innerHTML=cardHTML();bindEd();requestAnimationFrame(fitAll);
+  $('#cprev').classList.toggle('draw',mode==='hand');
+  $('#stbar').classList.toggle('on',selStk>=0&&mode!=='hand');
+  $('#modes').innerHTML=MODES.map(m=>`<button class="chip${m[0]===mode?' on':''}" data-md="${m[0]}">${m[1]}</button>`).join('');
+  let h='';
+  if(mode==='text')h=`<div class="opt">
+    <div class="crow">${[['sans','思源黑體'],['serif','思源宋體']].map(f=>`<button class="chip${draft.font===f[0]?' on':''}" data-f="${f[0]}" style="font-family:${f[0]==='serif'?'var(--serifC)':'var(--sans)'}">${f[1]}</button>`).join('')}</div>
+    <div class="crow">${[['s','小'],['m','中'],['l','大']].map(z=>`<button class="chip z${draft.size===z[0]?' on':''}" data-z="${z[0]}">${z[1]}</button>`).join('')}</div>
+    <div class="tcol">${Object.keys(TC).map(k=>`<button class="${draft.color===k?'on':''}" data-tc="${k}" style="background:${TC[k]}" aria-label="${TCN[k]}色的字"></button>`).join('')}</div>
+    <div class="tcol sp"><span>特殊色彩</span>${Object.keys(TG).map(k=>`<button class="${draft.color===k?'on':''}" data-tc="${k}" style="background:${TG[k]}" aria-label="${TGN[k]}"></button>`).join('')}</div>
+    <p class="cnt" id="cnt">${draft.text.length} / ${MAXT} 字</p></div>`;
+  if(mode==='photo')h=`<div class="opt"><div class="crow"><button class="chip2 on" id="addTxt">${ICT}加文字</button><button class="chip2" id="chgPh">${ICI}換照片</button></div><p class="hint2">拖曳移動文字；點一下文字可以修改</p></div>`;
+  if(mode==='quote'){const bgs=[...(draft.quote&&draft.quote.img?[[draft.quote.img,'語錄原圖']]:[]),...PHOTOS];
+    h=`<div class="lbl"><span>選一句${BN[book]}的語錄</span><span>只到今天，不能偷看明天</span></div><div class="ql">${Q.map(q=>`<button class="qi${draft.quote&&draft.quote.id===q.id?' on':''}" data-q="${q.id}"><b style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(q.t.join('，'))}</b><small>${q.by}・${q.d}</small></button>`).join('')}<div class="qi lock"><b>1/6 的語錄</b><small>明天才會出現</small></div></div>
+    <div class="lbl"><span>加一句自己的話（手寫字）</span><span id="cnt">${draft.note.length}/12</span></div><input class="field" id="nin" maxlength="12" placeholder="例如：給今天的自己" value="${esc(draft.note)}">
+    <div class="lbl">底圖</div><div class="ph">${bgs.map(p=>`<button data-p="${p[0]}" class="${draft.bg.p===p[0]?'on':''}" style="background-image:url('${p[0]}')" aria-label="${p[1]}"></button>`).join('')}<button data-c="paper" class="pp${draft.bg.c==='paper'?' on':''}">素色</button><label>上傳<input type="file" accept="image/*" id="upBg" hidden></label></div>`}
+  if(mode==='hand')h=`<div class="lbl">直接在卡片上寫</div><div class="brushes">${[['pencil','鉛筆'],['pen','鋼筆'],['chalk','粉筆'],['hi','螢光筆']].map(b=>`<button class="chip${brush.b===b[0]?' on':''}" data-b="${b[0]}">${b[1]}</button>`).join('')}</div>
+    <div class="lbl">顏色</div><div class="sw">${['#1F1F1F','#FFFFFF','#8B2E3E','#C96D45','#F3D46B','#5F8FC9'].map(c=>`<button style="background:${c}" class="${brush.c===c?'on':''}" data-ic="${c}" aria-label="墨色"></button>`).join('')}</div>
+    <div class="tools"><button class="chip" id="undo">復原一筆</button><button class="chip" id="clr">全部擦掉</button></div><p class="legend">朋友收到時，會看到你一筆一筆寫出來</p>`;
+  if(mode==='stk')h=`<div class="lbl"><span>我的貼紙本</span><span>點一下貼上，拖曳移動</span></div><div class="sbook"><button class="make" id="mkOpen">＋<br>拿照片<br>做貼紙</button>${myStickers.map((u,i)=>`<button data-sk="${i}"><img src="${u}" alt="自己做的貼圖"></button>`).join('')}${OFFICIAL.map(o=>`<button data-of="${o[0]}|${o[1]}"><img src="${miniURI(o[0],o[1])}" alt="迷你日曆貼紙"></button>`).join('')}<div class="lock">連續 7 天<br>解鎖聖誕</div><div class="lock">邀滿 5 位<br>解鎖燙金</div></div>`;
+  $('#panel').innerHTML=h;
+}
+// 卡片上直接打字
+function bindEd(){const ed=$('#cpg [data-ed]');if(!ed)return;try{ed.contentEditable='plaintext-only'}catch(_){}if(ed.contentEditable!=='plaintext-only')ed.contentEditable='true';ed.spellcheck=false;ed.setAttribute('role','textbox');ed.setAttribute('aria-label','輸入文字')}
+function caretEnd(el){el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
+$('#cpg').addEventListener('input',e=>{const ed=e.target.closest('[data-ed]');if(!ed)return;let t=ed.textContent;
+  if(t.length>MAXT){t=t.slice(0,MAXT);ed.textContent=t;caretEnd(ed)}if(!t.trim()){t='';ed.innerHTML=''}draft.text=t;const c=$('#cnt');if(c&&mode==='text')c.textContent=`${t.length} / ${MAXT} 字`;requestAnimationFrame(fitAll)});
+$('#cpg').addEventListener('keydown',e=>{if(e.target.closest('[data-ed]')&&e.key==='Escape')e.target.blur()});
+$('#cpg').addEventListener('paste',e=>{if(!e.target.closest('[data-ed]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s*\n\s*/g,' '))});
+$('#cpg').addEventListener('click',e=>{if(mode!=='text'||e.target.closest('.stk')||e.target.closest('[data-ed]'))return;const ed=$('#cpg [data-ed]');if(ed)caretEnd(ed)});
+$('#modes').onclick=e=>{const b=e.target.closest('[data-md]');if(!b)return;mode=b.dataset.md;
+  if(mode==='text'){draft.quote=null;draft.bg={c:'paper'}}
+  if(mode==='photo'){draft.quote=null;draft.bg={p:draft.photo}}
+  if(mode==='quote'&&!draft.quote){draft.quote=Q[0];draft.bg=Q[0].img?{p:Q[0].img}:{c:'paper'}}
+  if(mode==='hand')brush.c=draft.bg.p?'#FFFFFF':'#1F1F1F';
+  selStk=-1;renderCompose()};
+$('#panel').addEventListener('input',e=>{
+  if(e.target.id==='nin'){draft.note=e.target.value;$('#cnt').textContent=draft.note.length+'/12';refreshPg()}
+});
+$('#panel').addEventListener('change',e=>{
+  if(e.target.id==='upBg'&&e.target.files[0]){draft.bg={p:URL.createObjectURL(e.target.files[0])};renderCompose()}
+});
+$('#panel').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.f){draft.font=d.f;renderCompose()}
+  else if(d.z){draft.size=d.z;renderCompose()}
+  else if(d.tc){draft.color=d.tc;renderCompose()}
+  else if(d.c){draft.bg={c:d.c};renderCompose()}
+  else if(d.p){draft.bg={p:d.p};renderCompose()}
+  else if(d.q){draft.quote=Q.find(q=>q.id===d.q);if(draft.quote.img&&!draft.bg.p)draft.bg={p:draft.quote.img};renderCompose()}
+  else if(d.b){brush.b=d.b;renderCompose()}
+  else if(d.ic){brush.c=d.ic;renderCompose()}
+  else if(t.id==='undo'){draft.ink.pop();refreshPg()}
+  else if(t.id==='clr'){draft.ink=[];refreshPg()}
+  else if(t.id==='mkOpen')openMaker();
+  else if(t.id==='addTxt'){const ed=$('#cpg [data-ed]');if(ed)caretEnd(ed)}
+  else if(t.id==='chgPh')openSheet('換照片',`<div class="pgrid">${PHOTOS.map(p=>`<button data-pp="${p[0]}" class="${draft.photo===p[0]?'on':''}" style="background-image:url('${p[0]}')" aria-label="${p[1]}"></button>`).join('')}<label>從相簿<br>上傳<input type="file" accept="image/*" id="upPh" hidden></label></div>`);
+  else if(d.sk!=null)addStk(myStickers[d.sk],30);
+  else if(d.of){const[c,n]=d.of.split('|');addStk(miniURI(c,n),20)}
+});
+function addStk(src,w){draft.stk.push({src,x:50+Math.random()*20-10,y:56+Math.random()*12-6,w,r:Math.round(Math.random()*16-8)});selStk=draft.stk.length-1;renderCompose()}
+function refreshPg(){$('#cpg').innerHTML=cardHTML();bindEd();requestAnimationFrame(fitAll)}
+$('#stbar').onclick=e=>{const a=e.target.dataset.st,k=draft.stk[selStk];if(!a||!k)return;
+  if(a==='s')k.w=Math.max(10,k.w-5);if(a==='b')k.w=Math.min(70,k.w+5);if(a==='r')k.r+=15;if(a==='d'){draft.stk.splice(selStk,1);selStk=-1}renderCompose()};
+// 拖曳貼紙、拖曳照片上的字（座標都算在 9:16 的整頁上，方形卡片只是中間那一塊）
+let drag=null;
+const layR=()=>$('#cpg .lay').getBoundingClientRect();
+$('#cpg').addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.stk');
+  if(el){selStk=+el.dataset.i;drag={r:layR(),el,k:draft.stk[selStk]};el.setPointerCapture(e.pointerId);$$('#cpg .stk').forEach(x=>x.classList.toggle('sel',x===el));$('#stbar').classList.add('on');return}
+  const m=e.target.closest('.msg.at');
+  if(m&&mode==='photo'){const ed=m.querySelector('[data-ed]');if(ed&&document.activeElement===ed)return;e.preventDefault();drag={r:layR(),el:m,txt:true,x:e.clientX,y:e.clientY,moved:false};m.setPointerCapture(e.pointerId)}
+});
+$('#cpg').addEventListener('pointermove',e=>{if(!drag)return;
+  if(drag.txt){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;
+    draft.tx=Math.max(14,Math.min(86,(e.clientX-drag.r.left)/drag.r.width*100));draft.ty=Math.max(26,Math.min(74,(e.clientY-drag.r.top)/drag.r.height*100));drag.el.style.left=draft.tx+'%';drag.el.style.top=draft.ty+'%';return}
+  const k=drag.k;k.x=Math.max(0,Math.min(100,(e.clientX-drag.r.left)/drag.r.width*100));k.y=Math.max(22,Math.min(78,(e.clientY-drag.r.top)/drag.r.height*100));drag.el.style.left=k.x+'%';drag.el.style.top=k.y+'%'});
+$('#cpg').addEventListener('pointerup',()=>{if(drag&&drag.txt&&!drag.moved){const ed=drag.el.querySelector('[data-ed]');if(ed)caretEnd(ed)}drag=null});
+$('#cpg').addEventListener('pointercancel',()=>{drag=null});
+// 手寫
+const dc=$('#drawc');let stroke=null,sr=null;
+dc.addEventListener('pointerdown',e=>{dc.setPointerCapture(e.pointerId);sr=layR();stroke={b:brush.b,c:brush.c,p:[[(e.clientX-sr.left)/sr.width*100,(e.clientY-sr.top)/sr.height*100]]};draft.ink.push(stroke)});
+dc.addEventListener('pointermove',e=>{if(!stroke)return;stroke.p.push([(e.clientX-sr.left)/sr.width*100,(e.clientY-sr.top)/sr.height*100]);
+  const old=$('#cpg svg.ink');const n=document.createElement('div');n.innerHTML=inkSVG(draft.ink);if(old)old.replaceWith(n.firstChild);else $('#cpg .lay').append(n.firstChild)});
+dc.addEventListener('pointerup',()=>{if(stroke){if(stroke.p.length<2)stroke.p.push([stroke.p[0][0]+.3,stroke.p[0][1]+.3]);stroke=null;mark('hand')}});
+
+// 做貼圖（點主體去背）
+const mkI=$('#mkImg'),mkO=$('#mkOv');let img=null,small=null,lab=null,SW=0,SH=0,mask=null,mt='add',mkSrc='a/cafe.jpg';
+function openMaker(){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='maker'));$('#tabs').style.display='none';
+  $('#mkPhotos').innerHTML=PHOTOS.map(p=>`<button data-mp="${p[0]}" class="${mkSrc===p[0]?'on':''}" style="background-image:url('${p[0]}')" aria-label="${p[1]}"></button>`).join('')+`<label>上傳<input type="file" accept="image/*" id="mkUp" hidden></label>`;
+  loadMk(mkSrc)}
+function loadMk(src){mkSrc=src;const im=new Image();im.onload=()=>{img=im;const W=Math.min(800,im.naturalWidth),H=Math.round(W*im.naturalHeight/im.naturalWidth);
+  mkI.width=W;mkI.height=H;mkO.width=W;mkO.height=H;mkI.getContext('2d').drawImage(im,0,0,W,H);
+  SW=400;SH=Math.round(400*H/W);lab=null;const c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.filter='blur(1.2px)';x.drawImage(im,0,0,SW,SH);x.filter='none';small=x.getImageData(0,0,SW,SH).data;
+  const mp={'a/cafe.jpg':'a/cafe_m.png','a/sun.jpg':'a/sun_m.png','a/set.jpg':'a/set_m.png'}[src];if(mp){const li=new Image();li.onload=()=>{const lc=document.createElement('canvas');lc.width=SW;lc.height=SH;const lx=lc.getContext('2d');lx.imageSmoothingEnabled=false;lx.drawImage(li,0,0,SW,SH);const d=lx.getImageData(0,0,SW,SH).data;lab=new Uint8Array(SW*SH);for(let i=0;i<lab.length;i++)lab[i]=d[i*4]>30?Math.round(d[i*4]/60):0};li.src=mp}
+  mask=new Uint8Array(SW*SH);drawOv();$('#mkOut').innerHTML='<span style="font-size:12px;color:var(--mute)">還沒選</span>';$('#mkHint').style.display='';$('#mkHint').textContent=src==='a/cafe.jpg'?'點杯子或鈴鐺試試看':'點一下想剪的東西';$('#mkState').textContent=''};im.src=src;
+  $$('#mkPhotos [data-mp]').forEach(b=>b.classList.toggle('on',b.dataset.mp===src))}
+$('#mkPhotos').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(b)loadMk(b.dataset.mp)});
+$('#mkPhotos').addEventListener('change',e=>{if(e.target.files&&e.target.files[0])loadMk(URL.createObjectURL(e.target.files[0]))});
+$$('[data-mt]').forEach(b=>b.onclick=()=>{mt=b.dataset.mt;$$('[data-mt]').forEach(x=>x.classList.toggle('on',x===b))});
+$('#mkReset').onclick=()=>{mask=new Uint8Array(SW*SH);drawOv();mkOut()};
+$('#tol').oninput=e=>{const v=+e.target.value;$('#tolV').textContent=v<32?'小':v<55?'中':'大'};
+$('#mkClose').onclick=()=>go('compose');
+function grow(sx,sy,T){
+  const N=SW*SH,R=new Uint8Array(N),px=i=>[small[i*4],small[i*4+1],small[i*4+2]];
+  let m=[0,0,0],c=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=sx+dx,y=sy+dy;if(x<0||y<0||x>=SW||y>=SH)continue;const p=px(y*SW+x);m[0]+=p[0];m[1]+=p[1];m[2]+=p[2];c++}
+  m=m.map(v=>v/c);const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const q=[sy*SW+sx];R[q[0]]=1;
+  while(q.length){const i=q.pop(),x=i%SW,y=(i/SW)|0,p=px(i);
+    for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){if(nx<0||ny<0||nx>=SW||ny>=SH)continue;const j=ny*SW+nx;if(R[j])continue;const pj=px(j);
+      if(d(pj,m)<T*1.6&&d(pj,p)<T*.8){R[j]=1;q.push(j)}}}
+  // 補洞：從邊緣走不到的都算主體
+  const O=new Uint8Array(N),st=[];for(let x=0;x<SW;x++){st.push(x,(SH-1)*SW+x)}for(let y=0;y<SH;y++){st.push(y*SW,y*SW+SW-1)}
+  while(st.length){const i=st.pop();if(O[i]||R[i])continue;O[i]=1;const x=i%SW,y=(i/SW)|0;if(x>0)st.push(i-1);if(x<SW-1)st.push(i+1);if(y>0)st.push(i-SW);if(y<SH-1)st.push(i+SW)}
+  for(let i=0;i<N;i++)if(!O[i])R[i]=1;
+  return morph(morph(R,1),0);
+}
+function morph(A,dil){const B=new Uint8Array(A.length);for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){let v=dil?0:1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;const a=(X<0||Y<0||X>=SW||Y>=SH)?0:A[Y*SW+X];if(dil&&a)v=1;if(!dil&&!a)v=0}B[y*SW+x]=v}return B}
+function maskCanvas(){const c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d'),d=x.createImageData(SW,SH);for(let i=0;i<mask.length;i++){d.data[i*4+3]=mask[i]?255:0;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=255}x.putImageData(d,0,0);return c}
+function drawOv(){const x=mkO.getContext('2d'),W=mkO.width,H=mkO.height;x.clearRect(0,0,W,H);if(!mask||!mask.some(v=>v))return;
+  const mc=maskCanvas();x.fillStyle='rgba(20,12,8,.62)';x.fillRect(0,0,W,H);x.globalCompositeOperation='destination-out';x.imageSmoothingEnabled=true;x.filter='blur(1.5px)';x.drawImage(mc,0,0,W,H);x.filter='none';x.globalCompositeOperation='source-over'}
+$('#mk').addEventListener('pointerdown',e=>{if(!small)return;const r=mkO.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  const sx=Math.max(0,Math.min(SW-1,Math.round(fx*SW))),sy=Math.max(0,Math.min(SH-1,Math.round(fy*SH)));
+  let g;const L=lab&&lab[sy*SW+sx];
+  if(lab&&!L&&mt!=='erase'){toast('這裡沒有找到主體，點在東西上試試');return}
+  if(L){g=new Uint8Array(SW*SH);for(let i=0;i<g.length;i++)g[i]=lab[i]===L?1:0}else g=grow(sx,sy,+$('#tol').value);
+  $('#mk').classList.remove('lift');void $('#mk').offsetWidth;$('#mk').classList.add('lift');
+  if(mt==='erase'){for(let i=0;i<mask.length;i++)if(g[i])mask[i]=0}
+  else if(mt==='more'){for(let i=0;i<mask.length;i++)if(g[i])mask[i]=1}
+  else mask=g;
+  const tp=document.createElement('div');tp.className='tap';tp.style.left=fx*100+'%';tp.style.top=fy*100+'%';$('#mk').append(tp);setTimeout(()=>tp.remove(),700);
+  $('#mkHint').style.display='none';drawOv();mkOut();
+  if(mt==='add'){mt='more';$$('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt==='more'));$('#mkState').textContent='還有沒選到的？再點一下補選'}});
+let mkURL=null;
+function mkOut(){if(!mask.some(v=>v)){mkURL=null;$('#mkOut').innerHTML='<span style="font-size:12px;color:var(--mute)">還沒選</span>';return}
+  let x0=SW,y0=SH,x1=0,y1=0;for(let y=0;y<SH;y++)for(let x=0;x<SW;x++)if(mask[y*SW+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const S=360,pad=22,bw=x1-x0+1,bh=y1-y0+1,k=(S-pad*2)/Math.max(bw,bh);const ow=Math.round(bw*k),oh=Math.round(bh*k),ox=(S-ow)/2,oy=(S-oh)/2;
+  const mc=maskCanvas();const sil=document.createElement('canvas');sil.width=sil.height=S;const sx=sil.getContext('2d');sx.imageSmoothingEnabled=true;sx.filter='blur(1.2px)';sx.drawImage(mc,x0,y0,bw,bh,ox,oy,ow,oh);sx.filter='none';
+  const cut=document.createElement('canvas');cut.width=cut.height=S;const cx=cut.getContext('2d');
+  const iw=img.naturalWidth/SW;cx.drawImage(img,x0*iw,y0*iw,bw*iw,bh*iw,ox,oy,ow,oh);cx.globalCompositeOperation='destination-in';cx.drawImage(sil,0,0);
+  const out=document.createElement('canvas');out.width=out.height=S;const o=out.getContext('2d');
+  const wh=document.createElement('canvas');wh.width=wh.height=S;const w=wh.getContext('2d');
+  for(let a=0;a<360;a+=15){w.drawImage(sil,Math.cos(a*Math.PI/180)*11,Math.sin(a*Math.PI/180)*11)}w.globalCompositeOperation='source-in';w.fillStyle='#fff';w.fillRect(0,0,S,S);
+  o.shadowColor='rgba(0,0,0,.25)';o.shadowBlur=8;o.shadowOffsetY=3;o.drawImage(wh,0,0);o.shadowColor='transparent';o.drawImage(cut,0,0);
+  mkURL=out.toDataURL('image/png');$('#mkOut').innerHTML=`<img src="${mkURL}" alt="剪好的貼圖">`}
+$('#mkSave').onclick=()=>{if(!mkURL){toast('先點一下照片裡想剪的東西');return}myStickers.unshift(mkURL);mark('mk');go('compose');mode='stk';addStk(mkURL,34);toast('收進貼紙本了')};
+
+// 預覽與送出（照 WeLink 預覽：小／中／大切換、桌布上的小工具、送給誰）
+let pz='l';
+$('#toPreview').onclick=()=>{if(!draft.text&&!draft.quote&&!draft.ink.length&&!draft.stk.length&&!draft.bg.p){toast('寫一句話、選語錄或放張照片吧');return}go('preview')};
+$('#prvBack').onclick=()=>go('compose');
+function renderPreview(){
+  const s={...draft,who:'me',time:'剛剛'};
+  $$('#pvSize [data-pz]').forEach(b=>b.classList.toggle('on',b.dataset.pz===pz));
+  $('#wall').innerHTML=`<div class="wv ${pz}">${wHTML(pz,s)}</div><div class="apps"><i></i><i></i><i></i><i></i></div>`;
+  $('#toList').innerHTML=`<button class="toC all${to==='all'?' on':''}" data-to="all">全部朋友（${FR.length} 位）</button>`+FR.map(k=>`<button class="toC${to!=='all'&&to.includes(k)?' on':''}" data-to="${k}"><span class="a">${F[k].a}</span>${F[k].n}</button>`).join('');
+  requestAnimationFrame(fitAll);
+}
+$('#pvSize').onclick=e=>{const b=e.target.closest('[data-pz]');if(b){pz=b.dataset.pz;renderPreview()}};
+$('#toList').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;const k=b.dataset.to;
+  if(k==='all')to='all';else{let L=to==='all'?[]:to.slice();L=L.includes(k)?L.filter(x=>x!==k):[...L,k];to=L.length&&L.length<FR.length?L:'all'}renderPreview()};
+function refreshOwn(m){if(cur==='viewer'&&vL[si]===m)renderViewer();else if(cur==='inbox')renderInbox()}
+$('#send').onclick=()=>{const toL=to==='all'?'全部朋友':to.map(k=>F[k].n).join('、');
+  const m=N({...draft,who:'me',id:Date.now(),time:'剛剛',toL,st:{暖:0,讚:0,哈:0},imp:[],seenBy:[],ink:draft.ink.map(s=>({...s,p:s.p.slice()})),stk:draft.stk.slice()});
+  mine.unshift(m);mark('send');sel='new';go('story');toast(to==='all'?'送出了，朋友桌面已經換成你這則限動':`送出了，只有${toL}看得到`);
+  const R=to==='all'?['zhe','ma']:to.slice(0,2);
+  setTimeout(()=>{m.st['暖']++;m.imp.push({ch:'暖',x:66,y:70,r:-12,fresh:true});banner(`${F[R[0]].n}在你的限動蓋了「暖」`);refreshOwn(m)},2500);
+  setTimeout(()=>{m.seenBy.push(...R.map(k=>F[k].n));banner(`${F[R[R.length-1]].n}看了你的限動`);refreshOwn(m)},5200)};
+$('#banner').onclick=()=>{if(!mine.length)return;inTab='s';$('#banner').classList.remove('on');openViewer(sentAll(),0,'inbox')};
+
+// 我的
+const allQ=()=>Object.keys(BK).flatMap(k=>BK[k].map(r=>qOf(k,r)));
+function renderMe(){$('#meBk').innerHTML=calPage(book,BK[book][TODAY]);$('#meBkN').textContent=BN[book]+' 2027';
+  $('#meFav').innerHTML=allQ().filter(q=>favs.includes(q.id)).map(q=>`<button class="qi" data-fq="${q.id}"><b>${esc(q.t.join('，'))}</b><small>${esc(q.by)}・${BN[q.book]} ${q.d}</small></button>`).join('')||'<p class="legend" style="margin:0">還沒收藏語錄</p>';
+  $('#bkpick').innerHTML=Object.keys(BN).map(k=>`<button class="chip${k===book?' on':''}" data-bk="${k}">${BN[k]}</button>`).join('');requestAnimationFrame(fitAll);$('#slots').innerHTML=['fen','zhe','ma'].map(k=>`<div class="slot"><span class="ring">${F[k].a}</span>${F[k].n}</div>`).join('')+'<div class="slot"><span class="ring empty">+</span>空位</div>'.repeat(2)}
+$('#meFav').onclick=e=>{const b=e.target.closest('[data-fq]');if(!b)return;const q=allQ().find(x=>x.id===b.dataset.fq);if(q)useQuote(q)};
+$('#bkpick').onclick=e=>{const b=e.target.closest('[data-bk]');if(!b)return;book=b.dataset.bk;calDay=TODAY;calImp=[];buildQ();seedC();mark('bk');renderMe();toast('桌面的「今天」換成'+BN[book])};
+$('#copyInv').onclick=async()=>{try{await navigator.clipboard.writeText('https://xunuanli.example/invite/sample')}catch(_){}toast('邀請連結已複製（示意）')};
+
+renderTasks();go('home');if(document.fonts)document.fonts.ready.then(()=>{$$('.fit').forEach(e=>delete e.dataset.fitted);fitAll()});
+}
+</script>
+</body>
+</html>
